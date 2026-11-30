@@ -192,19 +192,19 @@ function AuthorDashboardPage({ author }: Props) {
 						</Link>
 					)}
 				</div>
-				<ul className="flex flex-col gap-1 py-4">
-					{author.memberships.length === 0 ? (
-						<div className="mx-auto flex items-center gap-8">
-							<div className="h-32 w-32">
-								<VoidSvg />
-							</div>
-							<div>
-								<p className="text-light">{t("No_Group_Membership")}</p>
-								<p>{t("Group_Membership_Required")}</p>
-							</div>
+				{author.memberships.length === 0 ? (
+					<div className="mx-auto flex items-center gap-8 py-4">
+						<div className="h-32 w-32">
+							<VoidSvg />
 						</div>
-					) : (
-						author.memberships.map(membership => (
+						<div>
+							<p className="text-light">{t("No_Group_Membership")}</p>
+							<p>{t("Group_Membership_Required")}</p>
+						</div>
+					</div>
+				) : (
+					<ul className="flex flex-col gap-1 py-4">
+						{author.memberships.map(membership => (
 							<li
 								key={membership.group.name}
 								className="flex px-4 py-2 w-full items-center justify-between rounded-lg border border-light-border bg-white"
@@ -233,9 +233,9 @@ function AuthorDashboardPage({ author }: Props) {
 									)}
 								</div>
 							</li>
-						))
-					)}
-				</ul>
+						))}
+					</ul>
+				)}
 			</section>
 		</CenteredSection>
 	);
