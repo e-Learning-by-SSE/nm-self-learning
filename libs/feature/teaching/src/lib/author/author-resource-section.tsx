@@ -133,17 +133,18 @@ export function AuthorResourceSection({
 				}}
 			/>
 
-			<ul className="flex flex-col gap-1 py-4">
-				{!resources && <LoadingBox />}
-				{showEmpty ? (
-					<div className="mx-auto flex items-center gap-8">
-						<div className="h-32 w-32">
-							<VoidSvg />
-						</div>
-						<p className="text-c-text-muted">{emptyMessage}</p>
+			{!resources ? (
+				<LoadingBox />
+			) : showEmpty ? (
+				<div className="mx-auto flex items-center gap-8 py-4">
+					<div className="h-32 w-32">
+						<VoidSvg />
 					</div>
-				) : (
-					resources?.result.map(resource => (
+					<p className="text-c-text-muted">{emptyMessage}</p>
+				</div>
+			) : (
+				<ul className="flex flex-col gap-1 py-4">
+					{resources.result.map(resource => (
 						<AuthorResourceRow
 							key={resource.key}
 							resource={resource}
@@ -160,9 +161,9 @@ export function AuthorResourceSection({
 									: undefined
 							}
 						/>
-					))
-				)}
-			</ul>
+					))}
+				</ul>
+			)}
 
 			{resources?.result && (
 				<Paginator pagination={resources} url="ignored" onPageChange={setPage} />
