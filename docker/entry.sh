@@ -9,7 +9,7 @@ createEffectiveConfiguration() {
 
 	# TODO: Add grep '^prefix_' to filter for relevant variables
     # Store all OS environment variables (includes variables passed by Docker)
-    export -p > outside.env
+    export -p | sed 's/^declare -x /export /' > outside.env
     # Automatically export defined variables, based on: https://unix.stackexchange.com/a/79077
     set -a
     # Load previously defined variables
