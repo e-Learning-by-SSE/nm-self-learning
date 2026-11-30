@@ -204,6 +204,7 @@ function AuthorResourceRow({
 		<li className="flex items-center rounded-lg border border-c-border bg-white">
 			<ImageOrPlaceholder
 				src={resource.imgUrl ?? undefined}
+				alt={resource.title}
 				className="h-16 w-16 rounded-l-lg object-cover"
 			/>
 			<div className="flex w-full items-center justify-between px-4">
