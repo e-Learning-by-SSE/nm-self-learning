@@ -64,8 +64,8 @@ function AuthorForm({
 	const { t: t_admin } = useTranslation("pages-admin");
 	const { t: t_common } = useTranslation("common");
 	const localizedAuthorSchema = authorSchema.extend({
-		slug: z.string().min(3, { error: t_admin("Author_Slug_Min_Error") }),
-		imgUrl: z.url({ error: t_admin("Author_Image_Url_Error") }).nullable()
+		slug: z.string().min(3, { message: t_admin("Author_Slug_Min_Error") }),
+		imgUrl: z.url({ message: t_admin("Author_Image_Url_Error") }).nullable()
 	});
 	const form = useForm({
 		resolver: zodResolver(localizedAuthorSchema),
