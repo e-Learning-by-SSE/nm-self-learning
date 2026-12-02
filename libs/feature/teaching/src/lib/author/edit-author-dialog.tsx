@@ -33,7 +33,8 @@ export function EditAuthorDialog({
 		formState: { errors }
 	} = form;
 
-	const slugifyField = () => form.setValue("slug", slugify(author.displayName));
+	const slugifyField = () =>
+		form.setValue("slug", slugify(author.displayName, { lower: true }));
 	const slugifyIfEmpty = () => {
 		if (!form.getValues("slug")) slugifyField();
 	};
