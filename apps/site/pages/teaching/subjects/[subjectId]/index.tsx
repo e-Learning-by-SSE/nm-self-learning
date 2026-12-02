@@ -12,9 +12,14 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { withTranslations } from "@self-learning/api";
 import { toResourcePermissionsForm } from "@self-learning/types";
+import { useTranslation } from "next-i18next";
+
+const I18N_NAMESPACE = "pages-subject-management";
 
 export default function SubjectManagementPage() {
 	const router = useRouter();
+	const { t: t_common } = useTranslation("common");
+	const { t } = useTranslation(I18N_NAMESPACE);
 
 	const { data: subject, isLoading } = trpc.subject.getForEdit.useQuery(
 		{ subjectId: router.query.subjectId as string },
@@ -34,7 +39,7 @@ export default function SubjectManagementPage() {
 			<TopicHeader
 				imgUrlBanner={subject.imgUrlBanner}
 				parentLink="/subjects"
-				parentTitle="Fachgebiet"
+				parentTitle={t_common("Topic")}
 				title={subject.title}
 				subtitle={subject.subtitle}
 			>
@@ -56,7 +61,7 @@ export default function SubjectManagementPage() {
 								className="btn-primary w-fit"
 							>
 								<PencilIcon className="icon h-5" />
-								<span>Bearbeiten</span>
+								<span>{t_common("edit")}</span>
 							</Link>
 						)}
 					</div>
@@ -67,8 +72,8 @@ export default function SubjectManagementPage() {
 				<ResourceGroupChips permissions={subject.permissions} />
 
 				<SectionHeader
-					title="Spezialisierungen"
-					subtitle="Spezialisierungen dieses Fachgebiets."
+					title={t_common("Focus_other")}
+					subtitle={t("Specializations_Section_Subtitle")}
 				/>
 
 				{canEdit && (
@@ -78,7 +83,7 @@ export default function SubjectManagementPage() {
 							href={`/teaching/subjects/${subject.subjectId}/create`}
 						>
 							<PlusIcon className="icon h-5" />
-							<span>Spezialisierung erstellen</span>
+							<span>{t("Create_Specialization")}</span>
 						</Link>
 					</div>
 				)}
@@ -114,4 +119,4 @@ export default function SubjectManagementPage() {
 	);
 }
 
-export const getServerSideProps = withTranslations(NS_TEACHING);
+export const getServerSideProps = withTranslations([...NS_TEACHING, I18N_NAMESPACE]);

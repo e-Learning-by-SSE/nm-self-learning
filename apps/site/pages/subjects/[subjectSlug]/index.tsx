@@ -19,8 +19,10 @@ type SubjectPageProps = {
 	canDelete: boolean;
 };
 
+const I18N_NAMESPACE = "pages-subjects";
+
 export const getServerSideProps = withTranslations<SubjectPageProps>(
-	NS_TEACHING,
+	[...NS_TEACHING, I18N_NAMESPACE],
 	async ({ params, req, res }) => {
 		const subjectSlug = params?.subjectSlug;
 
@@ -76,13 +78,14 @@ export default function SubjectPage({ subject, canEdit, canDelete }: SubjectPage
 	const { title, subtitle, specializations, imgUrlBanner } = subject;
 	const router = useRouter();
 	const { t } = useTranslation("common");
+	const { t: t_page } = useTranslation(I18N_NAMESPACE);
 
 	return (
 		<div className="pb-32">
 			<TopicHeader
 				imgUrlBanner={imgUrlBanner}
 				parentLink="/subjects"
-				parentTitle="Fachgebiet"
+				parentTitle={t("Topic")}
 				title={title}
 				subtitle={subtitle}
 			>
@@ -119,9 +122,7 @@ export default function SubjectPage({ subject, canEdit, canDelete }: SubjectPage
 					</ItemCardGrid>
 				) : (
 					<div className="grid gap-16 pt-16">
-						<span className="mx-auto font-semibold">
-							Leider gibt es hier noch keine Inhalte.
-						</span>
+						<span className="mx-auto font-semibold">{t_page("Empty_Content")}</span>
 						<div className="mx-auto w-full max-w-md ">
 							<VoidSvg />
 						</div>
@@ -139,6 +140,8 @@ function SpecializationCard({
 	subjectSlug: string;
 	specialization: SubjectPageProps["subject"]["specializations"][0];
 }) {
+	const { t } = useTranslation("common");
+	const { t: t_page } = useTranslation(I18N_NAMESPACE);
 	return (
 		<Link href={`/subjects/${subjectSlug}/${specialization.slug}`}>
 			<ImageCard
@@ -146,13 +149,12 @@ function SpecializationCard({
 				title={specialization.title}
 				subtitle={specialization.subtitle}
 				imgUrl={specialization.cardImgUrl}
-				badge={<ImageCardBadge text="Spezialisierung" className="bg-c-accent" />}
+				badge={<ImageCardBadge text={t("Focus")} className="bg-c-accent" />}
 				footer={
 					<span className="flex items-center gap-3 text-sm font-semibold text-c-primary">
 						<Square3Stack3DIcon className="h-5" />
 						<span>
-							{specialization._count.courses}{" "}
-							{specialization._count.courses === 1 ? "Kurs" : "Kurse"}
+							{t_page("Course_Count", { count: specialization._count.courses })}
 						</span>
 					</span>
 				}

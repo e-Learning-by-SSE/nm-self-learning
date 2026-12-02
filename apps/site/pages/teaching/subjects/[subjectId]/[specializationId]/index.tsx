@@ -230,7 +230,7 @@ export default function SpecializationManagementPage() {
 												<IconOnlyButton
 													icon={<PencilIcon className="h-5 w-5" />}
 													className="btn-stroked"
-													title={"Kurs bearbeiten"}
+													title={t_teaching("Edit_Course")}
 													onClick={() =>
 														router.push(
 															`/teaching/courses/edit/${course.courseId}`

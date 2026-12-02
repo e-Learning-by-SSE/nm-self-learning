@@ -24,6 +24,8 @@ type SpecializationPageProps = {
 	canDelete: boolean;
 };
 
+const I18N_NAMESPACE = "pages-subjects";
+
 function hasLearningContent(course: { type: CourseType; content: unknown }): boolean {
 	if (course.type !== CourseType.DYNAMIC) return true;
 	const content = Array.isArray(course.content) ? (course.content as CourseContent) : [];
@@ -31,7 +33,7 @@ function hasLearningContent(course: { type: CourseType; content: unknown }): boo
 }
 
 export const getServerSideProps = withTranslations<SpecializationPageProps>(
-	NS_TEACHING,
+	[...NS_TEACHING, I18N_NAMESPACE],
 	async ctx => {
 		const { req, res, params } = ctx;
 
@@ -109,6 +111,7 @@ export default function SpecializationPage({
 }: SpecializationPageProps) {
 	const { subject, courses } = specialization;
 	const router = useRouter();
+	const { t } = useTranslation(I18N_NAMESPACE);
 
 	return (
 		<div className="pb-32">
@@ -138,9 +141,7 @@ export default function SpecializationPage({
 					</ItemCardGrid>
 				) : (
 					<div className="grid gap-16 pt-16">
-						<span className="mx-auto font-semibold">
-							Leider gibt es hier noch keine Inhalte.
-						</span>
+						<span className="mx-auto font-semibold">{t("Empty_Content")}</span>
 						<div className="mx-auto w-full max-w-md ">
 							<VoidSvg />
 						</div>
@@ -157,9 +158,10 @@ function CourseCard({
 	course: SpecializationPageProps["specialization"]["courses"][0];
 }) {
 	const { t } = useTranslation("feature-teaching");
+	const { t: t_page } = useTranslation(I18N_NAMESPACE);
 	const meta = course.meta as CourseMeta;
 	const isStatic = course.type === CourseType.STATIC;
-	const type = isStatic ? "Lernkurs" : "Dynamischer Kurs";
+	const type = t_page(isStatic ? "Course_Type_Static" : "Course_Type_Dynamic");
 
 	return (
 		<Link href={`/courses/${course.slug}`} className="flex">
@@ -183,10 +185,7 @@ function CourseCard({
 				footer={
 					<span className="flex items-center gap-3 text-sm font-semibold text-c-primary">
 						<PuzzlePieceIcon className="h-5" />
-						<span>
-							{meta.lessonCount}{" "}
-							{meta.lessonCount === 1 ? "Lerneinheit" : "Lerneinheiten"}
-						</span>
+						<span>{t_page("Lesson_Count", { count: meta.lessonCount })}</span>
 					</span>
 				}
 			/>
