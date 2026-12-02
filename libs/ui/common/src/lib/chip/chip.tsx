@@ -14,7 +14,7 @@ export function Chip({
 	imgUrl?: string | null;
 }) {
 	return (
-		<li className="flex items-center rounded-lg border border-c-border bg-white text-sm">
+		<div className="flex items-center rounded-lg border border-c-border bg-white text-sm">
 			{displayImage && (
 				<ImageOrPlaceholder
 					src={imgUrl ?? undefined}
@@ -34,6 +34,6 @@ export function Chip({
 					/>
 				)}
 			</div>
-		</li>
+		</div>
 	);
 }
