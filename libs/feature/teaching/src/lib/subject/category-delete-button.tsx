@@ -56,7 +56,11 @@ export function CategoryDeleteButton({
 		}
 		showToast({ type: "success", title: t("Category_Delete_Success"), subtitle: "" });
 		setOpen(false);
-		void utils.invalidate();
+		if (category.kind === "subject") {
+			void utils.subject.getDeletionPreview.invalidate({ subjectId: category.id });
+		} else {
+			void utils.specialization.getDeletionPreview.invalidate({ specializationId: category.id });
+		}
 		onDeleted();
 	}
 
