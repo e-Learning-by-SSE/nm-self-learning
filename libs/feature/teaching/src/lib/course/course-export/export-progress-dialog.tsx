@@ -35,7 +35,10 @@ export function ExportCourseProgressDialog({
 	const title = `Exportiere: ${course.title}`;
 	const [message, setMessage] = useState(`Export: ${course.title}`);
 
-	const { data, isLoading } = trpc.course.fullExport.useQuery({ slug: course.slug });
+	const { data, isLoading } = trpc.course.fullExport.useQuery({
+		slug: course.slug,
+		includeEmails: true
+	});
 	const [exportResult, setExportResult] = useState<Blob | null>(null);
 
 	const [progress, setProgress] = useState(0);
@@ -60,8 +63,11 @@ export function ExportCourseProgressDialog({
 		if (data && !isLoading) {
 			const convert = async () => {
 				try {
-					const storagesToInclude = ["https://staging.sse.uni-hildesheim.de:9006/upload/"];
-					if (data.storageServerPublicUrl) storagesToInclude.push(data.storageServerPublicUrl);
+					const storagesToInclude = [
+						"https://staging.sse.uni-hildesheim.de:9006/upload/"
+					];
+					if (data.storageServerPublicUrl)
+						storagesToInclude.push(data.storageServerPublicUrl);
 					const { zipArchive, incompleteExportedItems } = await exportCourseArchive(
 						data,
 						abortController.current.signal,

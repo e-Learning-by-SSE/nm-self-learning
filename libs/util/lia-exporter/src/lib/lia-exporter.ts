@@ -266,9 +266,13 @@ async function exportCourse({ course, lessons }: CourseWithLessons, exportOption
 		meta: {
 			title: course.title,
 			author: course.authors.map(author => author.displayName).join(", "),
-			...(options.exportMailAddresses && {
-				email: course.authors.map(author => author.user.email).join(", ")
-			}),
+			...(options.exportMailAddresses &&
+				course.authors.some(author => author.email) && {
+					email: course.authors
+						.map(author => author.email)
+						.filter(Boolean)
+						.join(", ")
+				}),
 			date: new Date().toLocaleDateString(),
 			version: course.version,
 			narrator: selectNarrator(options),
