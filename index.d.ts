@@ -47,6 +47,7 @@ declare module "next-auth" {
 		user: {
 			id: string;
 			name: string;
+			displayName: string;
 			role: UserRole;
 			isAuthor: boolean;
 			avatarUrl?: string | null;

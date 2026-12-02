@@ -10,7 +10,7 @@ export function StudentAnalytics() {
 	const { t } = useTranslation("student-analytics");
 
 	// Default name fallback from translation
-	const name = session?.user?.name || t("defaultName");
+	const name = session?.user?.displayName || t("defaultName");
 
 	return (
 		<div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">

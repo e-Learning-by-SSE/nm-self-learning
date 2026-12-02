@@ -72,7 +72,7 @@ export default function LearningAnalyticsPage() {
 				data-testid="student-analytics-startup-title"
 				className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 text-center sm:text-left mt-6 mb-8 leading-snug"
 			>
-				{t("pageTitle_not_started", { name: user?.name || "" })}
+				{t("pageTitle_not_started", { name: user.displayName || "" })}
 			</h1>
 		</div>
 	);
