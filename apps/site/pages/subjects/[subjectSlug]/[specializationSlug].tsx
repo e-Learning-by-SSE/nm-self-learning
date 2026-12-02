@@ -2,7 +2,11 @@ import { PuzzlePieceIcon } from "@heroicons/react/24/solid";
 import { AccessLevel } from "@self-learning/database";
 import { database } from "@self-learning/database/server";
 import { CourseContent, CourseMeta, extractLessonIds, ResolvedValue } from "@self-learning/types";
-import { I18N_NAMESPACE as NS_TEACHING, SpecializationHeader } from "@self-learning/teaching";
+import {
+	CategoryDeleteButton,
+	I18N_NAMESPACE as NS_TEACHING,
+	SpecializationHeader
+} from "@self-learning/teaching";
 import { ImageCard, ImageCardBadge, Tooltip } from "@self-learning/ui/common";
 import { ItemCardGrid, testResourceGuard } from "@self-learning/ui/layouts";
 import { VoidSvg } from "@self-learning/ui/static";
@@ -12,10 +16,12 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@self-learning/util/auth/server";
 import { withTranslations } from "@self-learning/api";
 import { CourseType } from "@self-learning/database";
+import { useRouter } from "next/router";
 
 type SpecializationPageProps = {
 	specialization: Omit<ResolvedValue<typeof getSpecialization>, "permissions">;
 	canEdit: boolean;
+	canDelete: boolean;
 };
 
 function hasLearningContent(course: { type: CourseType; content: unknown }): boolean {
@@ -49,11 +55,14 @@ export const getServerSideProps = withTranslations<SpecializationPageProps>(
 		};
 		const canEdit =
 			!!session?.user && testResourceGuard(session.user, AccessLevel.EDIT, permissions);
+		const canDelete =
+			!!session?.user && testResourceGuard(session.user, AccessLevel.FULL, permissions);
 
 		return {
 			props: {
 				specialization: filteredSpecialization,
-				canEdit
+				canEdit,
+				canDelete
 			}
 		};
 	}
@@ -93,8 +102,13 @@ async function getSpecialization(specializationSlug: string) {
 	});
 }
 
-export default function SpecializationPage({ specialization, canEdit }: SpecializationPageProps) {
+export default function SpecializationPage({
+	specialization,
+	canEdit,
+	canDelete
+}: SpecializationPageProps) {
 	const { subject, courses } = specialization;
+	const router = useRouter();
 
 	return (
 		<div className="pb-32">
@@ -102,6 +116,18 @@ export default function SpecializationPage({ specialization, canEdit }: Speciali
 				specialization={specialization}
 				parentLink={`/subjects/${subject.slug}`}
 				canEdit={canEdit}
+				deleteAction={
+					canDelete ? (
+						<CategoryDeleteButton
+							category={{
+								kind: "specialization",
+								id: specialization.specializationId,
+								title: specialization.title
+							}}
+							onDeleted={() => void router.push(`/subjects/${subject.slug}`)}
+						/>
+					) : undefined
+				}
 			/>
 			<div className="mx-auto flex max-w-(--breakpoint-xl) flex-col px-4 pt-8 xl:px-0">
 				{courses.length > 0 ? (

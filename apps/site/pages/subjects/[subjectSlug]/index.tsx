@@ -1,35 +1,57 @@
-import { Square3Stack3DIcon } from "@heroicons/react/24/solid";
+import { PencilIcon, Square3Stack3DIcon } from "@heroicons/react/24/solid";
+import { AccessLevel } from "@self-learning/database";
 import { database } from "@self-learning/database/server";
 import { ResolvedValue } from "@self-learning/types";
 import { ImageCard, ImageCardBadge } from "@self-learning/ui/common";
-import { ItemCardGrid, TopicHeader } from "@self-learning/ui/layouts";
+import { ItemCardGrid, testResourceGuard, TopicHeader } from "@self-learning/ui/layouts";
 import { VoidSvg } from "@self-learning/ui/static";
 import Link from "next/link";
 import { withTranslations } from "@self-learning/api";
+import { CategoryDeleteButton, I18N_NAMESPACE as NS_TEACHING } from "@self-learning/teaching";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@self-learning/util/auth/server";
+import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 
 type SubjectPageProps = {
-	subject: ResolvedValue<typeof getSubject>;
+	subject: Omit<ResolvedValue<typeof getSubject>, "permissions">;
+	canEdit: boolean;
+	canDelete: boolean;
 };
 
-export const getServerSideProps = withTranslations(["common"], async ({ params }) => {
-	const subjectSlug = params?.subjectSlug;
+export const getServerSideProps = withTranslations<SubjectPageProps>(
+	NS_TEACHING,
+	async ({ params, req, res }) => {
+		const subjectSlug = params?.subjectSlug;
 
-	if (typeof subjectSlug !== "string") {
-		throw new Error("[subjectSlug] must be a string.");
+		if (typeof subjectSlug !== "string") {
+			throw new Error("[subjectSlug] must be a string.");
+		}
+
+		const subject = await getSubject(subjectSlug);
+		if (!subject) return { notFound: true };
+		const session = await getServerSession(req, res, authOptions);
+		const { permissions, ...publicSubject } = subject;
+
+		return {
+			props: {
+				subject: publicSubject,
+				canEdit:
+					!!session?.user &&
+					testResourceGuard(session.user, AccessLevel.EDIT, permissions),
+				canDelete:
+					!!session?.user &&
+					testResourceGuard(session.user, AccessLevel.FULL, permissions)
+			}
+		};
 	}
-
-	const subject = await getSubject(subjectSlug);
-
-	return {
-		props: { subject: subject as ResolvedValue<typeof getSubject> },
-		notFound: !subject
-	};
-});
+);
 
 async function getSubject(subjectSlug: string) {
 	return await database.subject.findUnique({
 		where: { slug: subjectSlug },
 		include: {
+			permissions: { select: { groupId: true, accessLevel: true } },
 			specializations: {
 				select: {
 					slug: true,
@@ -50,8 +72,10 @@ async function getSubject(subjectSlug: string) {
 	});
 }
 
-export default function SubjectPage({ subject }: SubjectPageProps) {
+export default function SubjectPage({ subject, canEdit, canDelete }: SubjectPageProps) {
 	const { title, subtitle, specializations, imgUrlBanner } = subject;
+	const router = useRouter();
+	const { t } = useTranslation("common");
 
 	return (
 		<div className="pb-32">
@@ -61,7 +85,27 @@ export default function SubjectPage({ subject }: SubjectPageProps) {
 				parentTitle="Fachgebiet"
 				title={title}
 				subtitle={subtitle}
-			/>
+			>
+				{(canEdit || canDelete) && (
+					<div className="mt-4 flex flex-wrap justify-end gap-2 self-end sm:absolute sm:right-4 sm:top-8 sm:mt-0 xl:right-0">
+						{canDelete && (
+							<CategoryDeleteButton
+								category={{ kind: "subject", id: subject.subjectId, title }}
+								onDeleted={() => void router.push("/subjects")}
+							/>
+						)}
+						{canEdit && (
+							<Link
+								href={`/teaching/subjects/${subject.subjectId}/edit`}
+								className="btn-primary w-fit"
+							>
+								<PencilIcon className="icon h-5" />
+								<span>{t("edit")}</span>
+							</Link>
+						)}
+					</div>
+				)}
+			</TopicHeader>
 			<div className="mx-auto flex max-w-(--breakpoint-xl) flex-col px-4 pt-8 xl:px-0">
 				{specializations.length > 0 ? (
 					<ItemCardGrid>
