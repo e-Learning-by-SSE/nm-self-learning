@@ -36,6 +36,7 @@ function mockUser(role: "USER" | "ADMIN", isAuthor: boolean) {
 			user: {
 				id: "analytics-user-id",
 				name: "analytics-user",
+				displayName: "Analytics User",
 				role,
 				isAuthor,
 				memberships: [],

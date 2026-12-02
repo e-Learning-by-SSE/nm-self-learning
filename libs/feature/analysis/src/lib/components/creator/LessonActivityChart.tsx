@@ -117,7 +117,12 @@ export function LessonActivityChart({
 				) : isError || !hasData ? (
 					<p className="text-sm text-neutral-600">{t("noDataAvailable")}</p>
 				) : (
-					<div className="overflow-x-auto">
+					<div
+						role="region"
+						aria-label={t("Lesson_Chart_Title", { courseLabel })}
+						tabIndex={0}
+						className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+					>
 						<div
 							style={{
 								height: 340,

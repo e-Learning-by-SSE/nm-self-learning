@@ -46,6 +46,7 @@ export async function createToken(name: string, incomingRole: UserRole): Promise
 		where: { name },
 		select: {
 			id: true,
+			displayName: true,
 			role: true,
 			image: true,
 			author: { select: { username: true } },
@@ -77,6 +78,7 @@ export async function createToken(name: string, incomingRole: UserRole): Promise
 	return {
 		id: userFromDb.id,
 		name: name,
+		displayName: userFromDb.displayName,
 		role: userRole,
 		isAuthor: !!userFromDb.author,
 		avatarUrl: userFromDb.image,

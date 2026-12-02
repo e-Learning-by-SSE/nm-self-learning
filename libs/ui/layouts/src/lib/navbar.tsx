@@ -93,7 +93,7 @@ export function Navbar() {
 										)}
 										<Link href="/dashboard">
 											<span className="hidden lg:inline w-0 text-sm lg:w-fit">
-												{user.name}
+												{user.displayName}
 											</span>
 										</Link>
 										<NavbarDropdownMenu
