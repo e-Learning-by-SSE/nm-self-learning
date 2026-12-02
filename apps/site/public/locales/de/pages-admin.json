@@ -10,5 +10,8 @@
     "LLM Configuration": "LLM Konfiguration",
     "App Version": "App-Version: {{version}}",
     "AI Tutor Profile": "KI Tutor Profile",
-    "User_Statistics": "Nutzerstatistiken"
+    "User_Statistics": "Nutzerstatistiken",
+    "Lessons_Title": "$t(common:Lesson_other)",
+    "Create_Lesson": "$t(common:Lesson) erstellen",
+    "Last_Changed": "Letzte Änderung"
 }
