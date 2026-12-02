@@ -13,6 +13,8 @@ import { LabeledField, Upload } from "@self-learning/ui/forms";
 import { OpenAsJsonButton } from "@self-learning/ui/forms";
 import { useMemo } from "react";
 import { FormProvider, useForm, useFormContext, useWatch } from "react-hook-form";
+import { useTranslation } from "next-i18next";
+import { z } from "zod";
 
 export function EditAuthorDialog({
 	username,
@@ -59,7 +61,16 @@ function AuthorForm({
 	onClose: OnDialogCloseFn<Author>;
 }) {
 	const { mutateAsync: updateAuthor } = trpc.author.updateAsAdmin.useMutation();
-	const form = useForm({ resolver: zodResolver(authorSchema), defaultValues: initialAuthor });
+	const { t: t_admin } = useTranslation("pages-admin");
+	const { t: t_common } = useTranslation("common");
+	const localizedAuthorSchema = authorSchema.extend({
+		slug: z.string().min(3, { error: t_admin("Author_Slug_Min_Error") }),
+		imgUrl: z.url({ error: t_admin("Author_Image_Url_Error") }).nullable()
+	});
+	const form = useForm({
+		resolver: zodResolver(localizedAuthorSchema),
+		defaultValues: initialAuthor
+	});
 	function onSubmit(author: Author) {
 		console.log("Saving author...", author);
 
@@ -67,7 +78,7 @@ function AuthorForm({
 			.then(res => {
 				showToast({
 					type: "success",
-					title: "Autor gespeichert!",
+					title: t_admin("Author_Saved_Title"),
 					subtitle: res.displayName
 				});
 				onClose(undefined);
@@ -76,8 +87,8 @@ function AuthorForm({
 				console.error(err);
 				showToast({
 					type: "error",
-					title: "Fehler",
-					subtitle: "Autor konnte nicht gespeichert werden."
+					title: t_common("Error"),
+					subtitle: t_admin("Author_Save_Error")
 				});
 			});
 	}
@@ -89,7 +100,7 @@ function AuthorForm({
 				onSubmit={form.handleSubmit(onSubmit)}
 			>
 				<div className="absolute top-8 right-8">
-					<OpenAsJsonButton form={form} validationSchema={authorSchema} />
+					<OpenAsJsonButton form={form} validationSchema={localizedAuthorSchema} />
 				</div>
 
 				<div className="grid gap-8 overflow-y-auto xl:grid-cols-[400px_600px] xl:overflow-y-auto">
@@ -100,7 +111,7 @@ function AuthorForm({
 				<div className="absolute bottom-10 right-10 xl:right-14">
 					<DialogActions onClose={onClose}>
 						<button className="btn-primary" type="submit">
-							Speichern
+							{t_common("save")}
 						</button>
 					</DialogActions>
 				</div>
@@ -110,6 +121,8 @@ function AuthorForm({
 }
 
 function AuthorData() {
+	const { t: t_admin } = useTranslation("pages-admin");
+	const { t: t_common } = useTranslation("common");
 	const { register, control, setValue, formState } = useFormContext<Author>();
 	const imgUrl = useWatch({ control, name: "imgUrl" });
 	const memberships = useWatch({ control, name: "memberships" });
@@ -131,8 +144,8 @@ function AuthorData() {
 		) {
 			showToast({
 				type: "error",
-				title: "Ungültige Gruppe",
-				subtitle: "Die ausgewählte Gruppe muss eine der Gruppen des Autors sein."
+				title: t_admin("Author_Invalid_Group_Title"),
+				subtitle: t_admin("Author_Invalid_Group_Message")
 			});
 			return;
 		}
@@ -142,19 +155,19 @@ function AuthorData() {
 
 	return (
 		<section className="flex flex-col rounded-lg border border-c-border p-4">
-			<h2 className="mb-4 text-2xl">Daten</h2>
+			<h2 className="mb-4 text-2xl">{t_admin("Author_Data_Title")}</h2>
 			<div className="flex flex-col gap-4">
-				<LabeledField label="Slug" error={errors.slug?.message}>
+				<LabeledField label={t_common("Slug")} error={errors.slug?.message}>
 					<input className="textfield" type={"text"} {...register("slug")} />
 				</LabeledField>
 				<GroupPicker
-					header="Standardgruppe"
-					description="Wenn ausgewählt, werden standardmäßig neuen Kurse und Lektionen des Autors dieser Gruppe zugewiesen."
+					header={t_admin("Author_Default_Group")}
+					description={t_admin("Author_Default_Group_Description")}
 					value={defaultGroup}
 					onChange={onDefaultGroupSelected}
 					isAdmin={true}
 				/>
-				<LabeledField label="Bild" error={errors.imgUrl?.message}>
+				<LabeledField label={t_common("Image")} error={errors.imgUrl?.message}>
 					<div className="flex w-full gap-4">
 						<div className="flex w-full flex-col gap-2">
 							<input
@@ -171,7 +184,7 @@ function AuthorData() {
 										{imgUrl && imgUrl.length > 0 ? (
 											<img
 												src={imgUrl}
-												alt="Avatar"
+												alt={t_admin("Author_Image_Alt")}
 												className="mx-auto h-32 w-32 shrink-0 rounded-lg object-cover"
 											></img>
 										) : (

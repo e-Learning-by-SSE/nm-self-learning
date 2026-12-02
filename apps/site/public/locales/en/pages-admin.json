@@ -13,5 +13,20 @@
     "User_Statistics": "User statistics",
     "Lessons_Title": "$t(common:Lesson_other)",
     "Create_Lesson": "Create $t(common:Lesson)",
-    "Last_Changed": "Last changed"
+    "Last_Changed": "Last changed",
+    "Add_Author": "Add $t(common:Author)",
+    "Search_Author_Placeholder": "Search for $t(common:Author)",
+    "Memberships": "Memberships",
+    "Author_Added_Title": "$t(common:Author) added",
+    "Author_Add_Error": "Could not add $t(common:Author).",
+    "Author_Saved_Title": "$t(common:Author) saved",
+    "Author_Save_Error": "Could not save $t(common:Author).",
+    "Author_Invalid_Group_Title": "Invalid group",
+    "Author_Invalid_Group_Message": "The selected group must be one of the author’s groups.",
+    "Author_Data_Title": "Details",
+    "Author_Default_Group": "Default group",
+    "Author_Default_Group_Description": "When selected, new courses and lessons by this author are assigned to this group by default.",
+    "Author_Image_Alt": "Author image preview",
+    "Author_Slug_Min_Error": "The slug must be at least 3 characters long.",
+    "Author_Image_Url_Error": "Please enter a valid image URL."
 }
