@@ -11,6 +11,7 @@ export async function generateTokenForUser(where: Prisma.UserWhereUniqueInput) {
 		select: {
 			id: true,
 			name: true,
+			displayName: true,
 			role: true,
 			author: true,
 			featureFlags: true,
@@ -26,6 +27,7 @@ export async function generateTokenForUser(where: Prisma.UserWhereUniqueInput) {
 	const sessionUser: Session["user"] = {
 		id: user.id,
 		name: user.name,
+		displayName: user.displayName,
 		role: user.role,
 		isAuthor: user.author !== null,
 		featureFlags: {
