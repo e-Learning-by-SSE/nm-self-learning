@@ -46,9 +46,10 @@ const selectStatement = {
 function flattenLesson<
 	T extends { authors: { user: { displayName: string }; slug: string; imgUrl: string | null }[] }
 >(lesson: T) {
+	const { authors, ...rest } = lesson;
 	return {
-		...lesson,
-		authors: lesson.authors.map(({ user, ...author }) => ({
+		...rest,
+		authors: authors.map(({ user, ...author }) => ({
 			...author,
 			displayName: user.displayName
 		}))
