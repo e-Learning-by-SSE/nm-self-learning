@@ -293,7 +293,7 @@ async function getStudent(username: string) {
 							imgUrl: true,
 							authors: {
 								select: {
-									displayName: true
+									user: { select: { displayName: true } }
 								}
 							}
 						}

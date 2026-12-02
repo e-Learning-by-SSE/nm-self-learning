@@ -71,7 +71,6 @@ export async function createAuthorMetricFixture(
 		const author = await prisma.author.create({
 			data: {
 				username: authorName,
-				displayName: authorName,
 				slug: authorSlug
 			}
 		});

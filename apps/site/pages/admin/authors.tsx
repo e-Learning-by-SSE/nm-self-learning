@@ -36,9 +36,7 @@ export default function AuthorsPage() {
 		if (!displayName || displayName.length === 0) return users;
 
 		const lowerCaseDisplayName = displayName.toLowerCase().trim();
-		return users.filter(user =>
-			user.author?.displayName.toLowerCase().includes(lowerCaseDisplayName)
-		);
+		return users.filter(user => user.displayName.toLowerCase().includes(lowerCaseDisplayName));
 	}, [displayName, users]);
 
 	function onEdit(username: string): void {
@@ -127,20 +125,22 @@ export default function AuthorsPage() {
 													className="text-sm font-medium hover:text-c-primary"
 													href={`/authors/${user.author.slug}`}
 												>
-													{user.author.displayName}
+													{user.displayName}
 												</Link>
 											</div>
 										</TableDataColumn>
 										<TableDataColumn>
 											<GroupChipList>
-												{user.memberships.map(({ role, expiresAt, group }) => (
-													<GroupMembershipChip
-														key={group.id}
-														group={group}
-														role={role}
-														expiresAt={expiresAt}
-													/>
-												))}
+												{user.memberships.map(
+													({ role, expiresAt, group }) => (
+														<GroupMembershipChip
+															key={group.id}
+															group={group}
+															role={role}
+															expiresAt={expiresAt}
+														/>
+													)
+												)}
 											</GroupChipList>
 										</TableDataColumn>
 										<TableDataColumn>
@@ -164,6 +164,4 @@ export default function AuthorsPage() {
 	);
 }
 
-export const getServerSideProps = withTranslations(
-	Array.from(new Set(["common", ...NS_TEACHING]))
-);
+export const getServerSideProps = withTranslations(Array.from(new Set(["common", ...NS_TEACHING])));

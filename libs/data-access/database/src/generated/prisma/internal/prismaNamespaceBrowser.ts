@@ -401,7 +401,6 @@ export type StudentScalarFieldEnum = (typeof StudentScalarFieldEnum)[keyof typeo
 export const AuthorScalarFieldEnum = {
   id: 'id',
   username: 'username',
-  displayName: 'displayName',
   slug: 'slug',
   imgUrl: 'imgUrl'
 } as const

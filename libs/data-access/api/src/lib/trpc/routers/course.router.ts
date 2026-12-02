@@ -230,7 +230,7 @@ export const courseRouter = t.router({
 						slug: true,
 						imgUrl: true,
 						title: true,
-						authors: { select: { displayName: true } },
+						authors: { select: { user: { select: { displayName: true } } } },
 						subject: { select: { subjectId: true, title: true } }
 					},
 					...paginate(pageSize, input.page),
@@ -240,7 +240,12 @@ export const courseRouter = t.router({
 				database.course.count({ where })
 			]);
 
-			const result = resultCourse.sort((a, b) => a.title.localeCompare(b.title));
+			const result = resultCourse
+				.map(course => ({
+					...course,
+					authors: course.authors.map(({ user }) => ({ displayName: user.displayName }))
+				}))
+				.sort((a, b) => a.title.localeCompare(b.title));
 
 			return {
 				result,
@@ -612,25 +617,43 @@ export const courseRouter = t.router({
 		.query(async ({ input }) => {
 			return await getSkillContext(input.courseId);
 		}),
-	fullExport: t.procedure.input(z.object({ slug: z.string() })).query(async ({ input, ctx }) => {
-		const fullExport = await getFullCourseExport(input.slug);
+	fullExport: t.procedure
+		.input(z.object({ slug: z.string(), includeEmails: z.boolean().optional() }))
+		.query(async ({ input, ctx }) => {
+			const fullExport = await getFullCourseExport(input.slug);
+			const isOERCompatible = fullExport.lessons.every(
+				lesson => lesson.license?.oerCompatible !== false
+			);
+			const hasEditAccess =
+				(!isOERCompatible || input.includeEmails) && ctx.user
+					? await canEdit(ctx.user, fullExport.course)
+					: false;
 
-		// Check if content is generally allowed to be exported
-		const isOERCompatible = fullExport.lessons.every(
-			lesson => lesson.license?.oerCompatible !== false
-		);
+			if (!isOERCompatible && !hasEditAccess) {
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message:
+						"Content is neither OER-compatible nor the user has edit permission. Export not allowed."
+				});
+			}
 
-		// OER-compatible or ADMIN / AUTHOR of the course TODO can edit or FULL?
-		if (!isOERCompatible && !(ctx.user && (await canEdit(ctx.user, fullExport.course)))) {
-			throw new TRPCError({
-				code: "FORBIDDEN",
-				message:
-					"Content is neither OER-compatible nor the user has edit permission. Export not allowed."
-			});
-		}
+			if (input.includeEmails && hasEditAccess) {
+				const course = await database.course.findUniqueOrThrow({
+					where: { courseId: fullExport.course.courseId },
+					select: {
+						authors: {
+							select: { user: { select: { displayName: true, email: true } } }
+						}
+					}
+				});
+				fullExport.course.authors = course.authors.map(({ user }) => ({
+					displayName: user.displayName,
+					email: user.email
+				}));
+			}
 
-		return { ...fullExport, storageServerPublicUrl: process.env.STORAGE_SERVER_PUBLIC_URL };
-	}),
+			return { ...fullExport, storageServerPublicUrl: process.env.STORAGE_SERVER_PUBLIC_URL };
+		}),
 	create: authProcedure.input(courseFormSchema).mutation(async ({ input, ctx }) => {
 		// TODO do I need any course type dependent checks here?
 		if (input.authors.length <= 0 && ctx.user.role !== "ADMIN") {

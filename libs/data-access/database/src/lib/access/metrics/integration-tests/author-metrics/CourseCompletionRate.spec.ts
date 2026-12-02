@@ -83,7 +83,6 @@ describe("Average Course Completion Rate", () => {
 		const otherAuthor = await prisma.author.create({
 			data: {
 				username: students[1].username,
-				displayName: students[1].username,
 				slug: `${students[1].username}-author`
 			}
 		});

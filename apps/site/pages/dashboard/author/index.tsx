@@ -32,7 +32,7 @@ function getAuthor(username: string) {
 			author: {
 				select: {
 					slug: true,
-					displayName: true,
+					user: { select: { displayName: true } },
 					imgUrl: true,
 					courses: {
 						orderBy: { title: "asc" },

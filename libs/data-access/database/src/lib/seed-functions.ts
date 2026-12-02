@@ -154,7 +154,6 @@ export function createAuthor({
 		accounts: { create: [{ provider: "demo", providerAccountId: slug, type: "demo-account" }] },
 		author: {
 			create: {
-				displayName: name,
 				slug: slug,
 				imgUrl: imgUrl,
 				courses: { connect: courses.map(course => ({ courseId: course.data.courseId })) },
