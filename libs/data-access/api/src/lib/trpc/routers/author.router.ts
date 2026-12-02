@@ -15,31 +15,41 @@ const participantsInputSchema = z.object({
 });
 
 export const authorRouter = t.router({
-	getByUsername: authProcedure.input(z.object({ username: z.string() })).query(({ input }) => {
-		return database.author.findUniqueOrThrow({
-			where: { username: input.username },
+	getByUsername: authProcedure
+		.input(z.object({ username: z.string() }))
+		.query(async ({ input }) => {
+			const author = await database.author.findUniqueOrThrow({
+				where: { username: input.username },
+				select: {
+					username: true,
+					slug: true,
+					user: { select: { displayName: true } },
+					imgUrl: true,
+					id: true
+				}
+			});
+			return flattenAuthor(author);
+		}),
+	getAll: authProcedure.query(async () => {
+		const authors = await database.author.findMany({
 			select: {
-				username: true,
 				slug: true,
-				displayName: true,
-				imgUrl: true,
-				id: true
+				username: true,
+				user: { select: { displayName: true } },
+				imgUrl: true
 			}
 		});
+		return authors.map(flattenAuthor);
 	}),
-	getAll: authProcedure.query(() => {
-		return database.author.findMany({
-			select: { slug: true, username: true, displayName: true, imgUrl: true }
-		});
-	}),
-	getAllWithGroups: adminProcedure.query(() => {
-		return database.user.findMany({
+	getAllWithGroups: adminProcedure.query(async () => {
+		const users = await database.user.findMany({
 			where: { NOT: { author: null } },
-			orderBy: { author: { displayName: "asc" } },
+			orderBy: { displayName: "asc" },
 			select: {
 				name: true,
 				role: true,
-				author: { select: { slug: true, displayName: true, imgUrl: true } },
+				displayName: true,
+				author: { select: { slug: true, imgUrl: true } },
 				memberships: {
 					select: {
 						role: true,
@@ -50,17 +60,22 @@ export const authorRouter = t.router({
 				defaultGroupId: true
 			}
 		});
+		return users.map(user => ({
+			...user,
+			author: user.author && { ...user.author, displayName: user.displayName }
+		}));
 	}),
 	getAuthorForForm: adminProcedure
 		.input(z.object({ username: z.string() }))
-		.query(({ input }) => {
-			return database.user.findUniqueOrThrow({
+		.query(async ({ input }) => {
+			const user = await database.user.findUniqueOrThrow({
 				where: { name: input.username },
 				select: {
 					name: true,
+					displayName: true,
 					role: true,
 					author: {
-						select: { slug: true, displayName: true, imgUrl: true, username: true }
+						select: { slug: true, imgUrl: true, username: true }
 					},
 					memberships: {
 						select: {
@@ -78,6 +93,10 @@ export const authorRouter = t.router({
 					defaultGroupId: true
 				}
 			});
+			return {
+				...user,
+				author: user.author && { ...user.author, displayName: user.displayName }
+			};
 		}),
 	getAdministratedCourses: authorProcedure.query(async ({ ctx }) => {
 		return getAdministratedCourses(ctx.user.name);
@@ -128,14 +147,14 @@ export const authorRouter = t.router({
 		const updated = await database.author.update({
 			where: { username: ctx.user.name },
 			data: { ...input },
-			select: { displayName: true, imgUrl: true, slug: true }
+			select: { user: { select: { displayName: true } }, imgUrl: true, slug: true }
 		});
 
 		console.log("[authorRouter.updateSelf]: Author updated", {
 			username: ctx.user.name,
 			...updated
 		});
-		return updated;
+		return flattenAuthor(updated);
 	})
 });
 
@@ -155,15 +174,19 @@ export async function findAuthor({
 			typeof username === "string" && username.length > 0
 				? { contains: username, mode: "insensitive" }
 				: undefined,
-		displayName:
-			typeof displayName === "string" && displayName.length > 0
-				? { contains: displayName, mode: "insensitive" }
-				: undefined
+		user: displayName
+			? { displayName: { contains: displayName, mode: "insensitive" } }
+			: undefined
 	};
 
 	const [authors, count] = await database.$transaction([
 		database.author.findMany({
-			select: { username: true, displayName: true, slug: true, imgUrl: true },
+			select: {
+				username: true,
+				user: { select: { displayName: true } },
+				slug: true,
+				imgUrl: true
+			},
 			where,
 			take,
 			skip
@@ -171,5 +194,9 @@ export async function findAuthor({
 		database.author.count({ where })
 	]);
 
-	return { authors, count };
+	return { authors: authors.map(flattenAuthor), count };
+}
+
+function flattenAuthor<T extends { user: { displayName: string } }>({ user, ...author }: T) {
+	return { ...author, displayName: user.displayName };
 }

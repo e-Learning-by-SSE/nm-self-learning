@@ -397,7 +397,6 @@ const reactAuthors: Prisma.UserCreateInput[] = [
 		featureFlags: { create: { username: "kent-c-dodds" } },
 		author: {
 			create: {
-				displayName: "Kent C Dodds",
 				slug: "kent-c-dodds",
 				imgUrl: "https://raw.githubusercontent.com/kentcdodds/kentcdodds.com/main/public/images/small-circular-kent.png",
 				courses: { connect: { courseId: reactCourses[0].courseId } },
@@ -429,7 +428,6 @@ const reactAuthors: Prisma.UserCreateInput[] = [
 		featureFlags: { create: { username: "mcgonagall" } },
 		author: {
 			create: {
-				displayName: "Minerva McGonagall",
 				slug: "mcgonagall",
 				imgUrl: "https://i.pinimg.com/originals/ac/9f/c3/ac9fc3d306b9eb07b451933cc756f733.jpg"
 			}

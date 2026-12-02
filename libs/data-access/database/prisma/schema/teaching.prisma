@@ -18,7 +18,6 @@ model Student {
 model Author {
     id                  Int                   @id @default(autoincrement())
     username            String                @unique
-    displayName         String
     slug                String                @unique
     imgUrl              String?
     user                User                  @relation(fields: [username], references: [name], onDelete: Cascade)

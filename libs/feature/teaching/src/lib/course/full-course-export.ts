@@ -4,7 +4,7 @@ import { LessonData, getLessons } from "@self-learning/lesson/server";
 import { ResolvedValue } from "@self-learning/types";
 
 async function loadFullCourse(slug: string) {
-	return database.course.findUniqueOrThrow({
+	const course = await database.course.findUniqueOrThrow({
 		where: { slug: slug },
 		select: {
 			courseId: true,
@@ -18,9 +18,9 @@ async function loadFullCourse(slug: string) {
 			meta: true,
 			authors: {
 				select: {
-					displayName: true,
 					user: {
 						select: {
+							displayName: true,
 							email: true
 						}
 					}
@@ -40,6 +40,13 @@ async function loadFullCourse(slug: string) {
 			}
 		}
 	});
+	return {
+		...course,
+		authors: course.authors.map(({ user }) => ({
+			displayName: user.displayName,
+			user: { email: user.email }
+		}))
+	};
 }
 
 export type FullCourseData = ResolvedValue<typeof loadFullCourse>;

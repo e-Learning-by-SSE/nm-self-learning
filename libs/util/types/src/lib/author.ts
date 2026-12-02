@@ -9,7 +9,6 @@ export const membershipSchema = z.object({
 });
 
 export const authorSchema = z.object({
-	displayName: z.string().min(3),
 	slug: z.string().min(3),
 	imgUrl: z.url().nullable(),
 	memberships: z.array(membershipSchema),

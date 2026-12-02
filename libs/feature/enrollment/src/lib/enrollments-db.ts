@@ -17,7 +17,7 @@ export async function getEnrollmentDetails(username: string) {
 					imgUrl: true,
 					authors: {
 						select: {
-							displayName: true
+							user: { select: { displayName: true } }
 						}
 					}
 				}
@@ -34,6 +34,12 @@ export async function getEnrollmentDetails(username: string) {
 
 			return {
 				...enrollment,
+				course: {
+					...enrollment.course,
+					authors: enrollment.course.authors.map(({ user }) => ({
+						displayName: user.displayName
+					}))
+				},
 				lastProgressUpdate: enrollment.lastProgressUpdate.toISOString(),
 				completions
 			};

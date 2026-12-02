@@ -11,12 +11,20 @@ export async function updateAuthorAsAdmin({
 	return await database.$transaction(async tx => {
 		const updatedAuthor = await tx.author.update({
 			where: { username },
-			data: { displayName: author.displayName, imgUrl: author.imgUrl, slug: author.slug }
+			data: { imgUrl: author.imgUrl, slug: author.slug },
+			select: {
+				id: true,
+				username: true,
+				slug: true,
+				imgUrl: true,
+				user: { select: { displayName: true } }
+			}
 		});
 		await tx.user.update({
 			where: { name: username },
 			data: { defaultGroupId: author.defaultGroupId }
 		});
-		return updatedAuthor;
+		const { user, ...authorData } = updatedAuthor;
+		return { ...authorData, displayName: user.displayName };
 	});
 }

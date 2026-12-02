@@ -21,7 +21,6 @@ const authors: Prisma.UserCreateInput[] = [
 		displayName: "Jane Doe",
 		author: {
 			create: {
-				displayName: "Jane Doe",
 				slug: "slr-author_1"
 			}
 		},

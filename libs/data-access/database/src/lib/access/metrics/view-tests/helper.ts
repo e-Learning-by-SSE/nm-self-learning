@@ -61,7 +61,6 @@ export async function createAuthors(users: User[]) {
 			await prisma.author.create({
 				data: {
 					username: user.name ?? "No Username",
-					displayName: user.name ?? "No Display Name",
 					slug: `${user.name}-slug`
 				}
 			})

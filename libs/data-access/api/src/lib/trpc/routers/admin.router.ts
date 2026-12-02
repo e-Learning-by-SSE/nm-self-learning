@@ -148,7 +148,6 @@ export const adminRouter = t.router({
 				const created = await tx.author.create({
 					data: {
 						username: user.name,
-						displayName: user.name,
 						slug: user.name,
 						imgUrl: user.image
 					}

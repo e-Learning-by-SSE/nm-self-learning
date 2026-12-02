@@ -230,7 +230,7 @@ export const courseRouter = t.router({
 						slug: true,
 						imgUrl: true,
 						title: true,
-						authors: { select: { displayName: true } },
+						authors: { select: { user: { select: { displayName: true } } } },
 						subject: { select: { subjectId: true, title: true } }
 					},
 					...paginate(pageSize, input.page),
@@ -240,7 +240,12 @@ export const courseRouter = t.router({
 				database.course.count({ where })
 			]);
 
-			const result = resultCourse.sort((a, b) => a.title.localeCompare(b.title));
+			const result = resultCourse
+				.map(course => ({
+					...course,
+					authors: course.authors.map(({ user }) => ({ displayName: user.displayName }))
+				}))
+				.sort((a, b) => a.title.localeCompare(b.title));
 
 			return {
 				result,

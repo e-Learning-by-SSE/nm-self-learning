@@ -24,7 +24,7 @@ export function EditAuthorDialog({
 	const { data: user, isLoading } = trpc.author.getAuthorForForm.useQuery({ username });
 
 	return (
-		<Dialog onClose={() => onClose(undefined)} title={user?.author?.displayName ?? username}>
+		<Dialog onClose={() => onClose(undefined)} title={user?.displayName ?? username}>
 			{isLoading ? (
 				<LoadingBox />
 			) : (
@@ -34,7 +34,6 @@ export function EditAuthorDialog({
 							username={username}
 							onClose={onClose}
 							initialAuthor={{
-								displayName: user.author.displayName,
 								imgUrl: user.author.imgUrl,
 								slug: user.author.slug,
 								memberships: user.memberships,
@@ -145,9 +144,6 @@ function AuthorData() {
 		<section className="flex flex-col rounded-lg border border-c-border p-4">
 			<h2 className="mb-4 text-2xl">Daten</h2>
 			<div className="flex flex-col gap-4">
-				<LabeledField label="Name" error={errors.displayName?.message}>
-					<input className="textfield" type={"text"} {...register("displayName")} />
-				</LabeledField>
 				<LabeledField label="Slug" error={errors.slug?.message}>
 					<input className="textfield" type={"text"} {...register("slug")} />
 				</LabeledField>

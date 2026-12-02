@@ -23,7 +23,7 @@ const selectStatement = {
 	selfRegulatedQuestion: true,
 	authors: {
 		select: {
-			displayName: true,
+			user: { select: { displayName: true } },
 			slug: true,
 			imgUrl: true
 		}
@@ -43,18 +43,32 @@ const selectStatement = {
 	}
 };
 
+function flattenLesson<
+	T extends { authors: { user: { displayName: string }; slug: string; imgUrl: string | null }[] }
+>(lesson: T) {
+	return {
+		...lesson,
+		authors: lesson.authors.map(({ user, ...author }) => ({
+			...author,
+			displayName: user.displayName
+		}))
+	};
+}
+
 export async function getLesson(slug: string) {
-	return database.lesson.findUnique({
+	const lesson = await database.lesson.findUnique({
 		where: { slug },
 		select: selectStatement
 	});
+	return lesson ? flattenLesson(lesson) : null;
 }
 
 export async function getLessons(lessonIds: string[]): Promise<LessonData[]> {
-	return database.lesson.findMany({
+	const lessons = await database.lesson.findMany({
 		where: { lessonId: { in: lessonIds } },
 		select: selectStatement
 	});
+	return lessons.map(flattenLesson);
 }
 
 export function getCourse(slug: string) {

@@ -169,7 +169,7 @@ export function QuizGradeDialog({
 						<h2 className="text-xl font-semibold mb-2">{course.title}</h2>
 						<p className="text-sm text-gray-600">
 							{t("Authors", {
-								authors: lesson.authors.map(a => a.displayName).join(", ")
+								authors: lesson.authors.map(a => a.user.displayName).join(", ")
 							})}
 						</p>
 					</div>

@@ -22,7 +22,13 @@ async function findMandyLtb({ username }: { username: string }) {
 			id: true,
 			createdAt: true,
 			scope: true,
-			course: { select: { title: true, slug: true, authors: true } },
+			course: {
+				select: {
+					title: true,
+					slug: true,
+					authors: { select: { user: { select: { displayName: true } } } }
+				}
+			},
 			learningLocation: { select: { name: true } },
 			totalDurationLearnedMs: true,
 			techniqueRatings: {
@@ -163,7 +169,7 @@ function getFilterFunction(
 
 	const lowercasedQuery = query.toLowerCase();
 	const { title, slug, authors } = learningDiaryEntry.course;
-	const authorNames = authors.map(author => author.displayName.toLowerCase());
+	const authorNames = authors.map(author => author.user.displayName.toLowerCase());
 	const ratings = learningDiaryEntry.techniqueRatings;
 
 	const techniqueNames = ratings.map(rating => rating.technique.name.toLowerCase());
