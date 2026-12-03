@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { trpc } from "@self-learning/api-client";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { useTranslation } from "next-i18next";
@@ -79,9 +80,12 @@ export function TimeAllocation() {
 						{visibleCourses?.map(course => (
 							<li key={course.courseId}>
 								<div className="flex items-baseline gap-3">
-									<span className="font-medium text-c-primary break-words min-w-0">
+									<Link
+										href={`/courses/${encodeURIComponent(course.slug)}/`}
+										className="font-medium text-c-primary hover:underline break-words min-w-0"
+									>
 										{course.title}
-									</span>
+									</Link>
 								</div>
 								<div
 									aria-hidden="true"

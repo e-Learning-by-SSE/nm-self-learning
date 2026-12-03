@@ -66,12 +66,12 @@ describe("course learning time", () => {
 			event("zero", 0, "LESSON_OPEN")
 		]);
 		findCourses.mockResolvedValue([
-			{ courseId: "a", title: "A" },
-			{ courseId: "b", title: "B" }
+			{ courseId: "a", slug: "a-course", title: "A" },
+			{ courseId: "b", slug: "b-course", title: "B" }
 		]);
 		expect(await getCourseLearningTimes("alice")).toEqual([
-			{ courseId: "b", title: "B", seconds: 200 },
-			{ courseId: "a", title: "A", seconds: 100 }
+			{ courseId: "b", slug: "b-course", title: "B", seconds: 200 },
+			{ courseId: "a", slug: "a-course", title: "A", seconds: 100 }
 		]);
 		expect(findEvents).toHaveBeenCalledWith(
 			expect.objectContaining({
@@ -83,7 +83,10 @@ describe("course learning time", () => {
 			})
 		);
 		expect(findCourses).toHaveBeenCalledWith(
-			expect.objectContaining({ where: { courseId: { in: ["a", "b", "missing"] } } })
+			expect.objectContaining({
+				where: { courseId: { in: ["a", "b", "missing"] } },
+				select: { courseId: true, slug: true, title: true }
+			})
 		);
 	});
 });

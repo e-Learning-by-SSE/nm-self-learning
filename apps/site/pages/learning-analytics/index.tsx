@@ -3,7 +3,6 @@
 import { withTranslations } from "@self-learning/api";
 import { useTranslation } from "next-i18next";
 import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 
 import { StudentAnalytics, CreatorAnalytics } from "@self-learning/analysis";
@@ -22,14 +21,8 @@ export default function LearningAnalyticsPage() {
 	const { data: session } = useSession();
 	const router = useRouter();
 	const enrollments = useEnrollments();
-	const [selectedTab, setSelectedTab] = useState(router.query.analyticsTab === "student" ? 1 : 0);
-	useEffect(() => {
-		if (router.isReady) {
-			setSelectedTab(router.query.analyticsTab === "student" ? 1 : 0);
-		}
-	}, [router.isReady, router.query.analyticsTab]);
+	const selectedTab = router.query.analyticsTab === "student" ? 1 : 0;
 	const handleTabChange = (index: number) => {
-		setSelectedTab(index);
 		void router.replace(
 			{
 				pathname: router.pathname,

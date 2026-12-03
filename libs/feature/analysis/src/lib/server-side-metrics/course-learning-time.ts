@@ -111,7 +111,7 @@ export async function getCourseLearningTimes(username: string) {
 	if (!courseIds.length) return [];
 	const courses = await database.course.findMany({
 		where: { courseId: { in: courseIds } },
-		select: { courseId: true, title: true }
+		select: { courseId: true, slug: true, title: true }
 	});
 	return courses
 		.map(course => ({ ...course, seconds: totals.get(course.courseId) ?? 0 }))

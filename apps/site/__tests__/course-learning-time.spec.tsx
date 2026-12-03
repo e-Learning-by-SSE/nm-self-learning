@@ -16,16 +16,18 @@ jest.mock("next-i18next", () => ({
 }));
 
 describe("course learning time chart", () => {
-	it("shows course names, durations and a scrollable accessible list", () => {
+	it("shows linked course names and durations in an accessible list", () => {
 		mockQuery.mockReturnValue({
 			data: [
-				{ courseId: "a", title: "First", seconds: 5400 },
-				{ courseId: "b", title: "Second", seconds: 120 }
+				{ courseId: "a", slug: "first-course", title: "First", seconds: 5400 },
+				{ courseId: "b", slug: "second-course", title: "Second", seconds: 120 }
 			]
 		});
 		render(<TimeAllocation />);
 		const list = screen.getByRole("list", { name: "timeAllocationTitle" });
-		expect(list.className).toContain("overflow-y-auto");
+		expect(within(list).getByRole("link", { name: "First" }).getAttribute("href")).toBe(
+			"/courses/first-course"
+		);
 		expect(within(list).getByText("1h 30m")).toBeTruthy();
 		expect(within(list).getByText("2m")).toBeTruthy();
 		expect(screen.getByText("Course_Time_Estimate_Note")).toBeTruthy();
