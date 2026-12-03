@@ -133,7 +133,7 @@ export function TimeAllocation() {
 				className="relative grow w-full mx-auto"
 				style={{ height: "250px", maxWidth: "520px" }}
 			>
-				<Pie data={chartData} options={options} />
+				<Pie data={chartData} options={options} aria-label={t("timeAllocationTitle")} />
 			</div>
 
 			<div className="mt-5 text-sm text-gray-700 border-t pt-3 sm:text-left text-center">
