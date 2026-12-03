@@ -13,10 +13,12 @@ import {
 } from "@self-learning/ui/common";
 import { LabeledField } from "@self-learning/ui/forms";
 import { OpenAsJsonButton } from "@self-learning/ui/forms";
+import { useTranslation } from "next-i18next";
 import { useState } from "react";
 import { FormProvider, useForm, useFormContext, useWatch } from "react-hook-form";
 
 export function CreateLicenseDialog({ onClose }: { onClose: OnDialogCloseFn<License> }) {
+	const { t } = useTranslation("feature-admin");
 	const { mutateAsync: createLicense } = trpc.licenseRouter.createAsAdmin.useMutation();
 
 	async function onSubmit(license: License) {
@@ -25,16 +27,15 @@ export function CreateLicenseDialog({ onClose }: { onClose: OnDialogCloseFn<Lice
 			const result = await createLicense({ license: license });
 			showToast({
 				type: "success",
-				title: "Lizenz erstellt!",
+				title: t("License_Created_Title"),
 				subtitle: result.name
 			});
 			onClose(result);
 		} catch {
 			showToast({
 				type: "error",
-				title: "Lizenz konnte nicht erstellt werden!",
-				subtitle:
-					"Das Erstellen der Lizenz ist fehlgeschlagen. Siehe Konsole für mehr Informationen."
+				title: t("License_Create_Failed_Title"),
+				subtitle: t("License_Create_Failed_Message")
 			});
 		}
 	}
@@ -43,7 +44,7 @@ export function CreateLicenseDialog({ onClose }: { onClose: OnDialogCloseFn<Lice
 		<LicenseFormModal
 			license={{
 				licenseId: 0,
-				name: "Neue Lizenz",
+				name: "",
 				url: "",
 				logoUrl: "",
 				licenseText: "",
@@ -64,6 +65,7 @@ export function EditLicenseDialog({
 	licenseId: number;
 	onClose: OnDialogCloseFn<License>;
 }) {
+	const { t } = useTranslation("feature-admin");
 	const { mutateAsync: updateLicense } = trpc.licenseRouter.updateAsAdmin.useMutation();
 	const { data: license, isLoading } = trpc.licenseRouter.getOne.useQuery({
 		licenseId
@@ -74,16 +76,15 @@ export function EditLicenseDialog({
 			const result = await updateLicense({ license, licenseId });
 			showToast({
 				type: "success",
-				title: "Lizenz gespeichert!",
+				title: t("License_Saved_Title"),
 				subtitle: result.name
 			});
 			onClose(result);
 		} catch {
 			showToast({
 				type: "error",
-				title: "Lizenz konnte nicht gespeichert werden!",
-				subtitle:
-					"Das Speichern der Lizenz ist fehlgeschlagen. Siehe Konsole für mehr Informationen."
+				title: t("License_Save_Failed_Title"),
+				subtitle: t("License_Save_Failed_Message")
 			});
 		}
 	}
@@ -95,8 +96,8 @@ export function EditLicenseDialog({
 	} else {
 		showToast({
 			type: "error",
-			title: "Lizenz nicht gefunden!",
-			subtitle: "Die Lizenz konnte nicht gefunden werden. Erstellen Sie eine neue."
+			title: t("License_Not_Found_Title"),
+			subtitle: t("License_Not_Found_Message")
 		});
 		return null;
 	}
@@ -111,11 +112,12 @@ function LicenseFormModal({
 	onSubmit: (license: License) => void;
 	onClose: OnDialogCloseFn<License>;
 }) {
+	const { t } = useTranslation("feature-admin");
 	return (
 		<Dialog
 			style={{ height: "80vh", width: "60vw", overflow: "auto" }}
 			onClose={() => onClose(undefined)}
-			title={license?.name ?? "Neue Lizenz"}
+			title={license.licenseId === 0 ? t("Create_License_Title") : license.name}
 		>
 			{license && (
 				<LicenseForm onClose={onClose} initialLicense={license} onSubmit={onSubmit} />
@@ -133,6 +135,7 @@ function LicenseForm({
 	onSubmit: (license: License) => void;
 	onClose: OnDialogCloseFn<License>;
 }) {
+	const { t } = useTranslation("feature-admin");
 	const form = useForm({
 		resolver: zodResolver(licenseSchema),
 		defaultValues: initialLicense
@@ -151,9 +154,9 @@ function LicenseForm({
 
 				<LicenseDataEditSection />
 
-				<DialogActions onClose={onClose}>
+				<DialogActions abortLabel="Abort" onClose={onClose}>
 					<button className="btn-primary" type="submit">
-						Speichern
+						{t("Save_License_Button")}
 					</button>
 				</DialogActions>
 			</form>
@@ -162,6 +165,7 @@ function LicenseForm({
 }
 
 function LicensePreviewModal() {
+	const { t } = useTranslation("feature-admin");
 	const [viewLicenseDialog, setViewLicenseDialog] = useState(false);
 	const { watch } = useFormContext<License>();
 	const formData = watch();
@@ -173,7 +177,7 @@ function LicensePreviewModal() {
 				className="btn-stroked rounded"
 				onClick={() => setViewLicenseDialog(true)}
 			>
-				<span>Vorschau</span>
+				<span>{t("Preview_License_Button")}</span>
 			</button>
 			{viewLicenseDialog && (
 				<LicenseViewModal
@@ -188,6 +192,7 @@ function LicensePreviewModal() {
 }
 
 function LicenseDataEditSection() {
+	const { t } = useTranslation("feature-admin");
 	const { register, control, formState, setValue } = useFormContext<License>();
 	const selectable = useWatch({ control: control, name: "selectable" });
 	const oerCompatible = useWatch({ control: control, name: "oerCompatible" });
@@ -197,21 +202,27 @@ function LicenseDataEditSection() {
 
 	return (
 		<section className="flex flex-col rounded-lg border border-c-border p-4">
-			<h2 className="mb-4 text-2xl">Daten</h2>
+			<h2 className="mb-4 text-2xl">{t("License_Data_Title")}</h2>
 			<div className="flex flex-col gap-4">
-				<LabeledField label="Name" error={errors.name?.message}>
+				<LabeledField
+					label={t("License_Name_Label")}
+					error={errors.name ? t("License_Name_Min_Length_Error") : undefined}
+				>
 					<input className="textfield" type={"text"} {...register("name")} />
 				</LabeledField>
-				<LabeledField label="Lizenz Url" error={errors.url?.message}>
+				<LabeledField label={t("License_Url_Label")} error={errors.url?.message}>
 					<input className="textfield" type={"text"} {...register("url")} />
 				</LabeledField>
-				<LabeledField label="Lizenz ImageUrl" error={errors.logoUrl?.message}>
+				<LabeledField label={t("License_Image_Url_Label")} error={errors.logoUrl?.message}>
 					<input className="textfield" type={"text"} {...register("logoUrl")} />
 				</LabeledField>
-				<LabeledField label="Lizenz Text" error={errors.licenseText?.message}>
+				<LabeledField label={t("License_Text_Label")} error={errors.licenseText?.message}>
 					<textarea className="textfield" {...register("licenseText")} />
 				</LabeledField>
-				<LabeledField label="Optionen" error={errors.licenseText?.message}>
+				<LabeledField
+					label={t("License_Options_Label")}
+					error={errors.licenseText?.message}
+				>
 					<div className="flex flex-col">
 						<span className="flex items-center gap-2">
 							<input
@@ -224,9 +235,9 @@ function LicenseDataEditSection() {
 								}}
 							/>
 							<label htmlFor={"selectable"} className="text-sm font-semibold">
-								Auswählbar
+								{t("License_Selectable_Label")}
 							</label>
-							<QuestionMarkTooltip content="Entscheidet ob die Lizenz für neue Lerneinheiten ausgewählt werden kann. Bestehende Zuordnungen bleiben bestehen" />
+							<QuestionMarkTooltip content={t("License_Selectable_Help")} />
 						</span>
 						<span className="flex items-center gap-2">
 							<input
@@ -239,9 +250,9 @@ function LicenseDataEditSection() {
 								}}
 							/>
 							<label htmlFor={"oerCompatible"} className="text-sm font-semibold">
-								Export erlaubt
+								{t("License_Export_Allowed_Label")}
 							</label>
-							<QuestionMarkTooltip content="Entscheidet ob die LiaScript-Exportfunktion bei Lerneinheiten mit dieser Lizenz verwendet werden kann." />
+							<QuestionMarkTooltip content={t("License_Export_Allowed_Help")} />
 						</span>
 						<span className="flex items-center gap-2">
 							<input
@@ -254,9 +265,9 @@ function LicenseDataEditSection() {
 								}}
 							/>
 							<label htmlFor={"defaultSuggestion"} className="text-sm font-semibold">
-								Standardlizenz
+								{t("License_Default_Label")}
 							</label>
-							<QuestionMarkTooltip content="Eine Standardlizenz wird für alle neuen Lerneinheiten vorgeschlagen. Alle Lerneinheiten ohne zugeordnete Lizenz erhalten ebenfalls die Standardlizenz. Es kann nur eine Standardlizenz geben." />
+							<QuestionMarkTooltip content={t("License_Default_Help")} />
 						</span>
 					</div>
 				</LabeledField>

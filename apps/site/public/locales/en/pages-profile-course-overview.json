@@ -1,0 +1,14 @@
+{
+	"In_Progress_Empty_State": "No courses have been started yet.",
+	"In_Progress_Search_Empty_State": "No started courses match this search.",
+	"Completed_Empty_State": "No courses have been completed yet.",
+	"Completed_Search_Empty_State": "No completed courses match this search.",
+	"In_Progress_Tab": "In progress",
+	"Completed_Tab": "Completed",
+	"Courses_Search_Placeholder": "Search $t(common:Course_other)...",
+	"Column_Title": "Title",
+	"Column_Author": "Author",
+	"Column_Progress": "Progress",
+	"Column_Last_Updated": "Last updated",
+	"No_Course_Image": "No image"
+}

@@ -1,0 +1,12 @@
+{
+	"Entries_Title": "Learning diary entries",
+	"Entries_Description": "Overview of your learning diary entries",
+	"Entries_Search_Placeholder": "Search learning diary entries...",
+	"Column_Number": "No.",
+	"Column_Course": "$t(common:Course)",
+	"Column_Date": "Date",
+	"Column_Duration": "Duration",
+	"Column_Learning_Location": "Learning location",
+	"Column_Learning_Strategy": "Learning strategy",
+	"Column_Learning_Technique": "Learning technique"
+}
