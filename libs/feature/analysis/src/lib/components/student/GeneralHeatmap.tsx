@@ -320,6 +320,7 @@ export function GeneralHeatmap() {
 					<DropdownMenu
 						key={selected}
 						title={t("selectHeatmapType")}
+						buttonAs="button"
 						button={
 							<div className="flex items-center justify-between w-48 sm:w-56 rounded-md px-3 py-1.5 sm:px-4 sm:py-2 font-semibold transition-colors bg-c-primary text-white">
 								<span className="truncate">{t(selected)}</span>
