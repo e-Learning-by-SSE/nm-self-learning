@@ -8,7 +8,10 @@ const mockDeleteSpec = jest.fn();
 const mockInvalidate = jest.fn();
 jest.mock("@self-learning/api-client", () => ({
 	trpc: {
-		useUtils: () => ({ invalidate: mockInvalidate }),
+		useUtils: () => ({
+			subject: { getDeletionPreview: { invalidate: mockInvalidate } },
+			specialization: { getDeletionPreview: { invalidate: mockInvalidate } }
+		}),
 		subject: {
 			getDeletionPreview: { useQuery: () => mockSubjectQuery() },
 			deleteSubject: { useMutation: () => ({ mutateAsync: mockDeleteSubject }) }
