@@ -1,0 +1,53 @@
+import { render, screen, within } from "@testing-library/react";
+import { GeneralHeatmap } from "../../../libs/feature/analysis/src/lib/components/student/GeneralHeatmap";
+
+const mockQuery = jest.fn();
+jest.mock("@self-learning/api-client", () => ({
+	trpc: { metrics: { getLearningActivity: { useQuery: () => mockQuery() } } }
+}));
+jest.mock("next-i18next", () => ({
+	useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } })
+}));
+
+describe("learning activity distributions", () => {
+	it("groups local dates into day periods, weekdays and months and shows relative shares", () => {
+		mockQuery.mockReturnValue({
+			data: [new Date(2024, 0, 1, 10), new Date(2024, 1, 6, 10), new Date(2024, 0, 1, 11)]
+		});
+		render(<GeneralHeatmap />);
+		const day = screen.getByRole("region", { name: "Activity_Distribution_Day" });
+		const week = screen.getByRole("region", { name: "Activity_Distribution_Week" });
+		const year = screen.getByRole("region", { name: "Activity_Distribution_Year" });
+		expect(
+			within(day).getByText("Activity_Period_Morning").parentElement?.textContent
+		).toContain("100%");
+		expect(within(week).getByText("Mon").parentElement?.textContent).toContain("66.7%");
+		expect(within(year).getByText("Feb").parentElement?.textContent).toContain("33.3%");
+	});
+	it("places the boundaries of each day period in the correct field", () => {
+		mockQuery.mockReturnValue({
+			data: [0, 5, 6, 11, 12, 14, 15, 17, 18, 21, 22, 23].map(
+				hour => new Date(2024, 0, 1, hour)
+			)
+		});
+		render(<GeneralHeatmap />);
+		const day = screen.getByRole("region", { name: "Activity_Distribution_Day" });
+		expect(within(day).getByText("Activity_Period_Night").parentElement?.textContent).toContain(
+			"33.3%"
+		);
+		for (const period of ["Morning", "Midday", "Afternoon", "Evening"]) {
+			expect(
+				within(day).getByText(`Activity_Period_${period}`).parentElement?.textContent
+			).toContain("16.7%");
+		}
+	});
+	it.each([
+		[{ isLoading: true }, "loading"],
+		[{ isError: true }, "Activity_Distribution_Error"],
+		[{ data: [] }, "Activity_Distribution_Empty"]
+	])("displays query state", (query, label) => {
+		mockQuery.mockReturnValue(query);
+		render(<GeneralHeatmap />);
+		expect(screen.getByText(label)).toBeTruthy();
+	});
+});

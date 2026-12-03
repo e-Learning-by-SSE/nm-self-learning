@@ -235,5 +235,18 @@
       "prev": "Vorheriges Jahr",
       "next": "Nächstes Jahr"
     }
-  }
+  },
+  "Activity_Distribution_Title": "Wann lerne ich?",
+  "Activity_Distribution_Description": "Verteilung der erfassten Lernaktivitäten über deine gesamte Lernhistorie in deiner lokalen Zeitzone. Ältere Aktivitäten werden geschätzt; die Werte zeigen keine Lernzeit.",
+  "Activity_Distribution_Day": "Im Tagesverlauf",
+  "Activity_Distribution_Week": "Im Wochenverlauf",
+  "Activity_Distribution_Year": "Im Jahresverlauf",
+  "Activity_Distribution_Error": "Die Lernaktivitäten konnten nicht geladen werden.",
+  "Activity_Distribution_Empty": "Es wurden noch keine Lernaktivitäten erfasst.",
+  "Activity_Distribution_Color_Hint": "Je dunkler das Feld, desto häufiger warst du innerhalb der jeweiligen Zeile aktiv.",
+  "Activity_Period_Night": "Nachts (22–6 Uhr)",
+  "Activity_Period_Morning": "Vormittags (6–12 Uhr)",
+  "Activity_Period_Midday": "Mittags (12–15 Uhr)",
+  "Activity_Period_Afternoon": "Nachmittags (15–18 Uhr)",
+  "Activity_Period_Evening": "Abends (18–22 Uhr)"
 }

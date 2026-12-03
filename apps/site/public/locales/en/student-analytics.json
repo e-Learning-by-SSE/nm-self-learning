@@ -235,5 +235,18 @@
       "prev": "Previous Year",
       "next": "Next Year"
     }
-  }
+  },
+  "Activity_Distribution_Title": "When do I learn?",
+  "Activity_Distribution_Description": "Distribution of recorded learning activities across your learning history in your local time zone. Older activity is estimated; these values do not represent learning time.",
+  "Activity_Distribution_Day": "Time of day",
+  "Activity_Distribution_Week": "Day of week",
+  "Activity_Distribution_Year": "Month of year",
+  "Activity_Distribution_Error": "Learning activities could not be loaded.",
+  "Activity_Distribution_Empty": "No learning activities have been recorded yet.",
+  "Activity_Distribution_Color_Hint": "Darker cells indicate more activity relative to the other cells in the same row.",
+  "Activity_Period_Night": "Night (22:00–6:00)",
+  "Activity_Period_Morning": "Morning (6:00–12:00)",
+  "Activity_Period_Midday": "Midday (12:00–15:00)",
+  "Activity_Period_Afternoon": "Afternoon (15:00–18:00)",
+  "Activity_Period_Evening": "Evening (18:00–22:00)"
 }

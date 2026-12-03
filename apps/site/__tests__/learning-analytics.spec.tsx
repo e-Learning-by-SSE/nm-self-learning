@@ -128,7 +128,7 @@ describe("LearningAnalyticsPage", () => {
 		]);
 
 		// Exercise 1
-		render(<LearningAnalyticsPage />);
+		const { rerender } = render(<LearningAnalyticsPage />);
 
 		// Verify 1
 		expect(screen.getByText("Creator analytics")).toBeTruthy();
@@ -136,8 +136,24 @@ describe("LearningAnalyticsPage", () => {
 
 		// Exercise 2
 		await user.click(screen.getByRole("tab", { name: "My Learning Analytics" }));
+		expect(mockRouterReplace).toHaveBeenCalledWith(
+			{ pathname: "/learning-analytics", query: { analyticsTab: "student" } },
+			undefined,
+			{ shallow: true, scroll: false }
+		);
+		// Simulate the router rendering the page with the updated query.
+		mockRouterQuery = { analyticsTab: "student" };
+		rerender(<LearningAnalyticsPage />);
 
 		// Verify 2
+		expect(screen.getByText("Student analytics")).toBeTruthy();
+
+		// Returning to the analytics URL restores its selected tab.
+		mockRouterQuery = { analyticsTab: "creator" };
+		rerender(<LearningAnalyticsPage />);
+		expect(screen.getByText("Creator analytics")).toBeTruthy();
+		mockRouterQuery = { analyticsTab: "student" };
+		rerender(<LearningAnalyticsPage />);
 		expect(screen.getByText("Student analytics")).toBeTruthy();
 	});
 });
