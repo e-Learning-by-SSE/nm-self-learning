@@ -1,6 +1,7 @@
 import { authProcedure, t } from "../trpc";
 import { z } from "zod";
 import { getCurrentLecturePeriod } from "./university-semester";
+import { getRecentCourseProgress } from "@self-learning/completion/server";
 import {
 	getStudentMetric_LearningTime,
 	getStudentMetric_DailyLearningTime,
@@ -26,6 +27,9 @@ function metricsQuery<T>(handler: (userId: string) => Promise<T>) {
 }
 
 export const MetricsRouter = t.router({
+	getRecentCourseProgress: authProcedure.query(({ ctx }) =>
+		getRecentCourseProgress(ctx.user.name)
+	),
 	getCurrentLecturePeriod: authProcedure.query(() => getCurrentLecturePeriod()),
 	getStudentMetric_LearningTime: metricsQuery(getStudentMetric_LearningTime),
 	getStudentMetric_DailyLearningTime: metricsQuery(getStudentMetric_DailyLearningTime),

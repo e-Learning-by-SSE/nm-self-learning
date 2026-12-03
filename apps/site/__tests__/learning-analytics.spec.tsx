@@ -4,8 +4,20 @@ import { useEnrollments } from "@self-learning/enrollment";
 import LearningAnalyticsPage from "../pages/learning-analytics";
 import userEvent from "@testing-library/user-event";
 
+let mockRouterQuery: Record<string, string> = {};
+const mockRouterReplace = jest.fn().mockResolvedValue(true);
+
 jest.mock("next-auth/react", () => ({
 	useSession: jest.fn()
+}));
+
+jest.mock("next/router", () => ({
+	useRouter: () => ({
+		query: mockRouterQuery,
+		pathname: "/learning-analytics",
+		isReady: true,
+		replace: mockRouterReplace
+	})
 }));
 
 jest.mock("@self-learning/analysis", () => ({
@@ -56,6 +68,8 @@ function mockUser(role: "USER" | "ADMIN", isAuthor: boolean) {
 describe("LearningAnalyticsPage", () => {
 	beforeEach(() => {
 		mockUseEnrollments.mockReturnValue([]);
+		mockRouterQuery = {};
+		mockRouterReplace.mockClear();
 	});
 
 	it("shows student analytics to students which are enrolled in at least one lesson", () => {
