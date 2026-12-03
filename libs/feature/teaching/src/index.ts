@@ -32,6 +32,7 @@ export * from "./lib/group/misc/delete-option";
 export * from "./lib/group/misc/leave-option";
 export * from "./lib/group/misc/group-membership-chip";
 export * from "./lib/resource/resource-delete-dialog";
+export * from "./lib/subject/category-delete-button";
 export const I18N_NAMESPACE = Array.from(
 	new Set(["common", "feature-teaching", "pages-dashboard", "kee", ...NS_AI_TUTOR])
 );

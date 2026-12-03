@@ -174,13 +174,15 @@ export const subjectRouter = t.router({
 				});
 			}
 
-			return database.subject.delete({
-				where: resource,
-				select: {
-					subjectId: true,
-					title: true,
-					slug: true
-				}
+			return database.$transaction(async tx => {
+				await tx.course.updateMany({
+					where: resource,
+					data: { subjectId: null }
+				});
+				return tx.subject.delete({
+					where: resource,
+					select: { subjectId: true, title: true, slug: true }
+				});
 			});
 		}),
 	findLinkedEntities: authProcedure
@@ -189,27 +191,33 @@ export const subjectRouter = t.router({
 			if (!(await canEdit(ctx.user, input))) {
 				throw new TRPCError({ code: "FORBIDDEN", message: "Insufficient permissions" });
 			}
-			return await database.subject.findUnique({
+			return database.subject.findUnique({
 				where: input,
 				include: {
 					courses: {
-						include: {
-							permissions: {
-								select: {
-									accessLevel: true,
-									groupId: true
-								}
-							}
-						}
+						include: { permissions: { select: { accessLevel: true, groupId: true } } }
 					},
 					specializations: {
-						include: {
-							permissions: {
-								select: {
-									accessLevel: true,
-									groupId: true
-								}
-							}
+						include: { permissions: { select: { accessLevel: true, groupId: true } } }
+					}
+				}
+			});
+		}),
+	getDeletionPreview: authProcedure
+		.input(z.object({ subjectId: z.string() }))
+		.query(async ({ input, ctx }) => {
+			if (!(await canDelete(ctx.user, input))) {
+				throw new TRPCError({ code: "FORBIDDEN", message: "Insufficient permissions" });
+			}
+			return await database.subject.findUnique({
+				where: input,
+				select: {
+					courses: { select: { courseId: true, title: true } },
+					specializations: {
+						select: {
+							specializationId: true,
+							title: true,
+							courses: { select: { courseId: true, title: true } }
 						}
 					}
 				}

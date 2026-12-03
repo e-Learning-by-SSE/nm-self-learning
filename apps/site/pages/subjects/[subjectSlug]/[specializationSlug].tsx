@@ -2,7 +2,11 @@ import { PuzzlePieceIcon } from "@heroicons/react/24/solid";
 import { AccessLevel } from "@self-learning/database";
 import { database } from "@self-learning/database/server";
 import { CourseContent, CourseMeta, extractLessonIds, ResolvedValue } from "@self-learning/types";
-import { I18N_NAMESPACE as NS_TEACHING, SpecializationHeader } from "@self-learning/teaching";
+import {
+	CategoryDeleteButton,
+	I18N_NAMESPACE as NS_TEACHING,
+	SpecializationHeader
+} from "@self-learning/teaching";
 import { ImageCard, ImageCardBadge, Tooltip } from "@self-learning/ui/common";
 import { ItemCardGrid, testResourceGuard } from "@self-learning/ui/layouts";
 import { VoidSvg } from "@self-learning/ui/static";
@@ -12,11 +16,15 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@self-learning/util/auth/server";
 import { withTranslations } from "@self-learning/api";
 import { CourseType } from "@self-learning/database";
+import { useRouter } from "next/router";
 
 type SpecializationPageProps = {
 	specialization: Omit<ResolvedValue<typeof getSpecialization>, "permissions">;
 	canEdit: boolean;
+	canDelete: boolean;
 };
+
+const I18N_NAMESPACE = "pages-subjects";
 
 function hasLearningContent(course: { type: CourseType; content: unknown }): boolean {
 	if (course.type !== CourseType.DYNAMIC) return true;
@@ -25,7 +33,7 @@ function hasLearningContent(course: { type: CourseType; content: unknown }): boo
 }
 
 export const getServerSideProps = withTranslations<SpecializationPageProps>(
-	NS_TEACHING,
+	[...NS_TEACHING, I18N_NAMESPACE],
 	async ctx => {
 		const { req, res, params } = ctx;
 
@@ -49,11 +57,14 @@ export const getServerSideProps = withTranslations<SpecializationPageProps>(
 		};
 		const canEdit =
 			!!session?.user && testResourceGuard(session.user, AccessLevel.EDIT, permissions);
+		const canDelete =
+			!!session?.user && testResourceGuard(session.user, AccessLevel.FULL, permissions);
 
 		return {
 			props: {
 				specialization: filteredSpecialization,
-				canEdit
+				canEdit,
+				canDelete
 			}
 		};
 	}
@@ -93,8 +104,14 @@ async function getSpecialization(specializationSlug: string) {
 	});
 }
 
-export default function SpecializationPage({ specialization, canEdit }: SpecializationPageProps) {
+export default function SpecializationPage({
+	specialization,
+	canEdit,
+	canDelete
+}: SpecializationPageProps) {
 	const { subject, courses } = specialization;
+	const router = useRouter();
+	const { t } = useTranslation(I18N_NAMESPACE);
 
 	return (
 		<div className="pb-32">
@@ -102,6 +119,18 @@ export default function SpecializationPage({ specialization, canEdit }: Speciali
 				specialization={specialization}
 				parentLink={`/subjects/${subject.slug}`}
 				canEdit={canEdit}
+				deleteAction={
+					canDelete ? (
+						<CategoryDeleteButton
+							category={{
+								kind: "specialization",
+								id: specialization.specializationId,
+								title: specialization.title
+							}}
+							onDeleted={() => void router.push(`/subjects/${subject.slug}`)}
+						/>
+					) : undefined
+				}
 			/>
 			<div className="mx-auto flex max-w-(--breakpoint-xl) flex-col px-4 pt-8 xl:px-0">
 				{courses.length > 0 ? (
@@ -112,9 +141,7 @@ export default function SpecializationPage({ specialization, canEdit }: Speciali
 					</ItemCardGrid>
 				) : (
 					<div className="grid gap-16 pt-16">
-						<span className="mx-auto font-semibold">
-							Leider gibt es hier noch keine Inhalte.
-						</span>
+						<span className="mx-auto font-semibold">{t("Empty_Content")}</span>
 						<div className="mx-auto w-full max-w-md ">
 							<VoidSvg />
 						</div>
@@ -131,9 +158,10 @@ function CourseCard({
 	course: SpecializationPageProps["specialization"]["courses"][0];
 }) {
 	const { t } = useTranslation("feature-teaching");
+	const { t: t_page } = useTranslation(I18N_NAMESPACE);
 	const meta = course.meta as CourseMeta;
 	const isStatic = course.type === CourseType.STATIC;
-	const type = isStatic ? "Lernkurs" : "Dynamischer Kurs";
+	const type = t_page(isStatic ? "Course_Type_Static" : "Course_Type_Dynamic");
 
 	return (
 		<Link href={`/courses/${course.slug}`} className="flex">
@@ -157,10 +185,7 @@ function CourseCard({
 				footer={
 					<span className="flex items-center gap-3 text-sm font-semibold text-c-primary">
 						<PuzzlePieceIcon className="h-5" />
-						<span>
-							{meta.lessonCount}{" "}
-							{meta.lessonCount === 1 ? "Lerneinheit" : "Lerneinheiten"}
-						</span>
+						<span>{t_page("Lesson_Count", { count: meta.lessonCount })}</span>
 					</span>
 				}
 			/>

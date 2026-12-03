@@ -3,6 +3,7 @@ import { SearchCourseDialog } from "@self-learning/admin";
 import { trpc } from "@self-learning/api-client";
 import {
 	I18N_NAMESPACE as NS_TEACHING,
+	CategoryDeleteButton,
 	ResourceGroupChips,
 	SpecializationHeader
 } from "@self-learning/teaching";
@@ -67,6 +68,7 @@ export default function SpecializationManagementPage() {
 		? toResourcePermissionsForm(specialization.permissions)
 		: undefined;
 	const canEdit = useResourceGuard(AccessLevel.EDIT, permittedGroups);
+	const canDelete = useResourceGuard(AccessLevel.FULL, permittedGroups);
 
 	const [addCourseDialog, setAddCourseDialog] = useState(false);
 	const { mutateAsync: addCourse } = trpc.specialization.addCourse.useMutation();
@@ -131,6 +133,20 @@ export default function SpecializationManagementPage() {
 				specialization={specialization}
 				parentLink={`/teaching/subjects/${specialization.subjectId}`}
 				canEdit={canEdit}
+				deleteAction={
+					canDelete ? (
+						<CategoryDeleteButton
+							category={{
+								kind: "specialization",
+								id: specialization.specializationId,
+								title: specialization.title
+							}}
+							onDeleted={() =>
+								void router.push(`/teaching/subjects/${specialization.subjectId}`)
+							}
+						/>
+					) : undefined
+				}
 			/>
 
 			<CenteredContainerXL>
@@ -214,7 +230,7 @@ export default function SpecializationManagementPage() {
 												<IconOnlyButton
 													icon={<PencilIcon className="h-5 w-5" />}
 													className="btn-stroked"
-													title={"Kurs bearbeiten"}
+													title={t_teaching("Edit_Course")}
 													onClick={() =>
 														router.push(
 															`/teaching/courses/edit/${course.courseId}`

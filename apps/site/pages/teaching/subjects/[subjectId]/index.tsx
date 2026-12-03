@@ -1,16 +1,25 @@
 import { PencilIcon, PlusIcon } from "@heroicons/react/24/solid";
 import { AccessLevel } from "@self-learning/database";
 import { trpc } from "@self-learning/api-client";
-import { ResourceGroupChips } from "@self-learning/teaching";
+import {
+	CategoryDeleteButton,
+	I18N_NAMESPACE as NS_TEACHING,
+	ResourceGroupChips
+} from "@self-learning/teaching";
 import { ImageOrPlaceholder, LoadingBox, SectionHeader } from "@self-learning/ui/common";
 import { CenteredContainerXL, TopicHeader, useResourceGuard } from "@self-learning/ui/layouts";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { withTranslations } from "@self-learning/api";
 import { toResourcePermissionsForm } from "@self-learning/types";
+import { useTranslation } from "next-i18next";
+
+const I18N_NAMESPACE = "pages-subject-management";
 
 export default function SubjectManagementPage() {
 	const router = useRouter();
+	const { t: t_common } = useTranslation("common");
+	const { t } = useTranslation(I18N_NAMESPACE);
 
 	const { data: subject, isLoading } = trpc.subject.getForEdit.useQuery(
 		{ subjectId: router.query.subjectId as string },
@@ -19,6 +28,7 @@ export default function SubjectManagementPage() {
 
 	const permittedGroups = subject ? toResourcePermissionsForm(subject.permissions) : undefined;
 	const canEdit = useResourceGuard(AccessLevel.EDIT, permittedGroups);
+	const canDelete = useResourceGuard(AccessLevel.FULL, permittedGroups);
 
 	if (isLoading || !subject) {
 		return <LoadingBox />;
@@ -29,18 +39,32 @@ export default function SubjectManagementPage() {
 			<TopicHeader
 				imgUrlBanner={subject.imgUrlBanner}
 				parentLink="/subjects"
-				parentTitle="Fachgebiet"
+				parentTitle={t_common("Topic")}
 				title={subject.title}
 				subtitle={subject.subtitle}
 			>
-				{canEdit && (
-					<Link
-						href={`/teaching/subjects/${subject.subjectId}/edit`}
-						className="btn-primary absolute top-8 w-fit self-end"
-					>
-						<PencilIcon className="icon h-5" />
-						<span>Bearbeiten</span>
-					</Link>
+				{(canEdit || canDelete) && (
+					<div className="mt-4 flex flex-wrap justify-end gap-2 self-end sm:absolute sm:right-4 sm:top-8 sm:mt-0 xl:right-0">
+						{canDelete && (
+							<CategoryDeleteButton
+								category={{
+									kind: "subject",
+									id: subject.subjectId,
+									title: subject.title
+								}}
+								onDeleted={() => void router.push("/dashboard/author")}
+							/>
+						)}
+						{canEdit && (
+							<Link
+								href={`/teaching/subjects/${subject.subjectId}/edit`}
+								className="btn-primary w-fit"
+							>
+								<PencilIcon className="icon h-5" />
+								<span>{t_common("edit")}</span>
+							</Link>
+						)}
+					</div>
 				)}
 			</TopicHeader>
 
@@ -48,8 +72,8 @@ export default function SubjectManagementPage() {
 				<ResourceGroupChips permissions={subject.permissions} />
 
 				<SectionHeader
-					title="Spezialisierungen"
-					subtitle="Spezialisierungen dieses Fachgebiets."
+					title={t_common("Focus_other")}
+					subtitle={t("Specializations_Section_Subtitle")}
 				/>
 
 				{canEdit && (
@@ -59,7 +83,7 @@ export default function SubjectManagementPage() {
 							href={`/teaching/subjects/${subject.subjectId}/create`}
 						>
 							<PlusIcon className="icon h-5" />
-							<span>Spezialisierung erstellen</span>
+							<span>{t("Create_Specialization")}</span>
 						</Link>
 					</div>
 				)}
@@ -95,4 +119,4 @@ export default function SubjectManagementPage() {
 	);
 }
 
-export const getServerSideProps = withTranslations(["common"]);
+export const getServerSideProps = withTranslations([...NS_TEACHING, I18N_NAMESPACE]);

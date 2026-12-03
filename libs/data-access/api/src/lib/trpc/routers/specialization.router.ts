@@ -172,20 +172,24 @@ export const specializationRouter = t.router({
 			if (!(await canEdit(ctx.user, input))) {
 				throw new TRPCError({ code: "FORBIDDEN", message: "Insufficient permissions" });
 			}
-			return await database.specialization.findUnique({
+			return database.specialization.findUnique({
 				where: input,
 				include: {
 					courses: {
-						include: {
-							permissions: {
-								select: {
-									accessLevel: true,
-									groupId: true
-								}
-							}
-						}
+						include: { permissions: { select: { accessLevel: true, groupId: true } } }
 					}
 				}
+			});
+		}),
+	getDeletionPreview: authProcedure
+		.input(z.object({ specializationId: z.string() }))
+		.query(async ({ input, ctx }) => {
+			if (!(await canDelete(ctx.user, input))) {
+				throw new TRPCError({ code: "FORBIDDEN", message: "Insufficient permissions" });
+			}
+			return await database.specialization.findUnique({
+				where: input,
+				select: { courses: { select: { courseId: true, title: true } } }
 			});
 		}),
 	addCourse: authProcedure.input(attachmentSchema).mutation(async ({ input, ctx }) => {

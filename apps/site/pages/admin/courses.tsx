@@ -16,10 +16,13 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { withTranslations } from "@self-learning/api";
 import { keepPreviousData } from "@tanstack/react-query";
-import { CourseDeleteOption } from "@self-learning/teaching";
+import { CourseDeleteOption, I18N_NAMESPACE as NS_TEACHING } from "@self-learning/teaching";
+import { useTranslation } from "next-i18next";
 
 export default function CoursesPage() {
 	const router = useRouter();
+	const { t: t_common } = useTranslation("common");
+	const { t: t_teaching } = useTranslation("feature-teaching");
 	const { page = 1, title: titleRaw } = router.query;
 	const title = typeof titleRaw === "string" ? titleRaw : "";
 	const pageNumber = typeof page === "string" ? Number(page) : 1;
@@ -44,16 +47,16 @@ export default function CoursesPage() {
 	return (
 		<CenteredSection>
 			<div className="mb-16 flex items-center justify-between gap-4">
-				<h1 className="text-5xl">Kurse</h1>
+				<h1 className="text-5xl">{t_common("Course_other")}</h1>
 
 				<Link href="/teaching/courses/create" className="btn-primary flex w-fit">
 					<PlusIcon className="h-5" />
-					<span>Kurs erstellen</span>
+					<span>{t_teaching("Create_Course")}</span>
 				</Link>
 			</div>
 
 			<SearchField
-				placeholder="Suche nach Titel"
+				placeholder={t_common("Search_By_Title_Placeholder")}
 				value={title}
 				onChange={e => {
 					router.push(
@@ -75,8 +78,8 @@ export default function CoursesPage() {
 				head={
 					<>
 						<TableHeaderColumn></TableHeaderColumn>
-						<TableHeaderColumn>Titel</TableHeaderColumn>
-						<TableHeaderColumn>Von</TableHeaderColumn>
+						<TableHeaderColumn>{t_common("Title")}</TableHeaderColumn>
+						<TableHeaderColumn>{t_common("By")}</TableHeaderColumn>
 						<TableHeaderColumn></TableHeaderColumn>
 					</>
 				}
@@ -110,7 +113,7 @@ export default function CoursesPage() {
 								<IconOnlyButton
 									icon={<PencilIcon className="h-5 w-5" />}
 									className="btn-stroked"
-									title={"Kurs bearbeiten"}
+									title={t_teaching("Edit_Course")}
 								/>
 							</Link>
 							<CourseDeleteOption
@@ -129,5 +132,5 @@ export default function CoursesPage() {
 }
 
 export const getServerSideProps = withTranslations(
-	Array.from(new Set(["common", "pages-dashboard", ...NS_UI_COMMON]))
+	Array.from(new Set(["common", "pages-dashboard", ...NS_UI_COMMON, ...NS_TEACHING]))
 );
