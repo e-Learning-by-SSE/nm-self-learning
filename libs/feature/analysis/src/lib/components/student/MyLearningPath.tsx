@@ -19,7 +19,7 @@ export function MyLearningPath() {
 	return (
 		<section
 			id="MyLearningPathCard"
-			className="w-full rounded-lg border border-light-border bg-white shadow-sm p-4 sm:p-6"
+			className="w-full min-h-[34rem] rounded-lg border border-light-border bg-white shadow-sm p-4 sm:p-6 flex flex-col"
 			aria-labelledby="recent-courses-title"
 		>
 			<div className="flex items-center justify-between gap-3 mb-4">
@@ -58,7 +58,7 @@ export function MyLearningPath() {
 			) : !courses?.length ? (
 				<p className="text-sm text-gray-500">{t("Recent_Courses_Empty")}</p>
 			) : (
-				<ul className="space-y-4">
+				<ul className="mt-6 space-y-4">
 					{visibleCourses?.map(course => (
 						<li key={course.courseId}>
 							<div className="flex items-baseline justify-between gap-3">
@@ -96,7 +96,7 @@ export function MyLearningPath() {
 				</ul>
 			)}
 			{!isLoading && !isError && pageCount > 0 && (
-				<p className="mt-4 text-center text-sm text-gray-500" aria-live="polite">
+				<p className="mt-auto pt-4 text-center text-sm text-gray-500" aria-live="polite">
 					{t("Course_Group_Page", { page: currentPage + 1, total: pageCount })}
 				</p>
 			)}

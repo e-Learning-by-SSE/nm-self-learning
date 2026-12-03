@@ -26,14 +26,14 @@ export function StudentAnalytics() {
 				{/* Top-Left: Mein Lernpfad */}
 				<MyLearningPath />
 
-				{/* Top-Right: Personalisierte Empfehlungen */}
-				<Feedback />
+				{/* Top-Right: Zeitliche Verteilung */}
+				<TimeAllocation />
 
 				{/* Bottom-Left: Studien-Heatmaps */}
 				<GeneralHeatmap />
 
-				{/* Bottom-Right: Zeitliche Verteilung */}
-				<TimeAllocation />
+				{/* Bottom-Right: Personalisierte Empfehlungen */}
+				<Feedback />
 			</div>
 		</div>
 	);
