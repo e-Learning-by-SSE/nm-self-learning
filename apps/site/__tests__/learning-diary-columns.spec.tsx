@@ -32,7 +32,7 @@ jest.mock("@self-learning/ui/common", () => {
 test("the column menu displays translated labels and toggles visibility", () => {
 	// Setup
 	const { container } = render(<LearningDiaryOverview learningDiaryEntries={[]} />);
-	const menuHeader = container.querySelector("thead tr th:last-child");
+	const menuHeader = container.querySelector<HTMLElement>("thead tr th:last-child");
 	if (!menuHeader) throw new Error("Column menu not found");
 
 	// Exercise
