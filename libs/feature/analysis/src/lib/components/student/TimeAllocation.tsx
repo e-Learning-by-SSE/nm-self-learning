@@ -81,7 +81,7 @@ export function TimeAllocation() {
 							<li key={course.courseId}>
 								<div className="flex items-baseline gap-3">
 									<Link
-										href={`/courses/${encodeURIComponent(course.slug)}/`}
+										href={`/courses/${encodeURIComponent(course.slug)}`}
 										className="font-medium text-c-primary hover:underline break-words min-w-0"
 									>
 										{course.title}
