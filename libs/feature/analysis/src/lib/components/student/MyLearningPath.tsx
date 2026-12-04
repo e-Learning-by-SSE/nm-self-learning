@@ -63,8 +63,9 @@ export function MyLearningPath() {
 						<li key={course.courseId}>
 							<div className="flex items-baseline justify-between gap-3">
 								<Link
-									href={`/courses/${encodeURIComponent(course.slug)}/`}
-									className="font-medium text-c-primary hover:underline break-words min-w-0"
+										href={`/courses/${encodeURIComponent(course.slug)}`}
+										className="font-medium text-c-primary hover:underline break-words min-w-0"
+									>
 								>
 									{course.title}
 								</Link>
