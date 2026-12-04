@@ -31,10 +31,14 @@ describe("FeatureSettingsForm", () => {
 		render(<FeatureSettingsForm featureSettings={initialState} onChange={onChange} />);
 
 		const statisticsCheckbox = screen.getByTestId("statistics-toggle");
-		const ltbCheckbox = screen.getByTestId("ltb-toggle");
-
-		await userEvent.click(ltbCheckbox);
 		await userEvent.click(statisticsCheckbox);
+		expect(onChange).not.toHaveBeenCalled();
+		await userEvent.click(screen.getByTestId("dialog-cancel-button"));
+		expect(onChange).not.toHaveBeenCalled();
+		expect(statisticsCheckbox).toHaveAttribute("aria-checked", "true");
+
+		await userEvent.click(statisticsCheckbox);
+		await userEvent.click(screen.getByRole("button", { name: /Disable_Statistics_Confirm/i }));
 
 		await waitFor(() => {
 			expect(onChange).toHaveBeenCalledWith({

@@ -25,6 +25,7 @@ jest.mock("next-i18next", () => ({
 	})
 }));
 jest.mock("@self-learning/analysis", () => ({
+	LearningStatisticsNotice: () => <div>Statistics notice</div>,
 	GeneralHeatmap: ({ courseId }: { courseId: string }) => <div>Heatmap: {courseId}</div>
 }));
 jest.mock("@self-learning/api", () => ({ withTranslations: () => jest.fn() }));

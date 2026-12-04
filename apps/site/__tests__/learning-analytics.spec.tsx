@@ -21,6 +21,7 @@ jest.mock("next/router", () => ({
 }));
 
 jest.mock("@self-learning/analysis", () => ({
+	LearningStatisticsNotice: () => <div>Statistics notice</div>,
 	StudentAnalytics: () => <div>Student analytics</div>,
 	CreatorAnalytics: () => <div>Creator analytics</div>
 }));

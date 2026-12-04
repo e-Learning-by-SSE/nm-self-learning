@@ -5,7 +5,11 @@ import { useTranslation } from "next-i18next";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
 
-import { StudentAnalytics, CreatorAnalytics } from "@self-learning/analysis";
+import {
+	StudentAnalytics,
+	CreatorAnalytics,
+	LearningStatisticsNotice
+} from "@self-learning/analysis";
 import { LoadingBox, Tab, Tabs } from "@self-learning/ui/common";
 import { useEnrollments } from "@self-learning/enrollment";
 
@@ -85,6 +89,7 @@ export default function LearningAnalyticsPage() {
 			>
 				{t("pageTitle_not_started", { name: user.displayName || "" })}
 			</h1>
+			<LearningStatisticsNotice />
 		</div>
 	);
 }

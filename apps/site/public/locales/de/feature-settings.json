@@ -1,4 +1,8 @@
 {
+  "Disable_Statistics_Title": "Lernstatistiken deaktivieren?",
+  "Disable_Statistics_Description": "Wenn du die Lernstatistiken deaktivierst, werden keine weiteren persönlichen Lernanalysedaten erfasst und das Lerntagebuch wird ebenfalls deaktiviert. Lernanalyse und Lerntagebuch können dadurch keine vollständigen Daten mehr anzeigen.",
+  "Disable_Statistics_Confirm": "Lernstatistiken deaktivieren",
+
     "Save Profile": "$t(common:Profile) Speichern",
     "You will soon be able to enter your email address here.": "Hier kannst du bald deine $t(common:Email) Adresse eintragen.",
     "Be Careful! This changes cannot be undone.": "Sei vorsichtig! Diese Aktionen können nicht rückgängig gemacht werden.",

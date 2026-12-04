@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import { useTranslation } from "next-i18next";
 import { withTranslations } from "@self-learning/api";
 import { trpc } from "@self-learning/api-client";
-import { GeneralHeatmap } from "@self-learning/analysis";
+import { GeneralHeatmap, LearningStatisticsNotice } from "@self-learning/analysis";
 
 export const getServerSideProps = withTranslations(["common", "student-analytics"]);
 
@@ -99,6 +99,7 @@ export default function LearnerCourseAnalyticsPage() {
 								t("Course_Analysis_Title", { title })
 							)}
 						</h1>
+						<LearningStatisticsNotice />
 						<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 							<section
 								className="rounded-lg border border-light-border bg-white p-6 shadow-sm"
