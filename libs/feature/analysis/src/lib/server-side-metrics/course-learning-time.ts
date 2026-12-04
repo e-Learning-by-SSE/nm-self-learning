@@ -77,6 +77,7 @@ export function calculateCourseLearningTimes(events: LearningEvent[]): Map<strin
 	}
 	for (const [key, group] of groups) {
 		const nearbyMeasured = measuredTimestamps.get(key) ?? [];
+		const measuredRangesList = [...(measuredRanges.get(key)?.values() ?? [])];
 		const times = group.events.sort((a, b) => a.time - b.time);
 		let seconds = 0;
 		for (let i = 1; i < times.length; i++) {
@@ -84,7 +85,7 @@ export function calculateCourseLearningTimes(events: LearningEvent[]): Map<strin
 			const current = times[i];
 			const gap = current.time - previous.time;
 			const overlapsMeasured =
-				[...(measuredRanges.get(key)?.values() ?? [])].some(
+				measuredRangesList.some(
 					range => range.start <= current.time && range.end >= previous.time
 				) ||
 				nearbyMeasured.some(
