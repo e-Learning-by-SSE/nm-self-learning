@@ -260,9 +260,27 @@ function SortedTable({
 								</div>
 								{chevronMenu && (
 									<TableVisibilityDropdown
-										columns={columns}
+										columns={Object.fromEntries(
+											Object.entries(columns).map(([key, column]) => [
+												key,
+												{
+													label: t(column.labelKey),
+													isDisplayed: column.isDisplayed
+												}
+											])
+										)}
 										onChange={({ key, column }) =>
-											setColumns(prev => ({ ...prev, [key]: column }))
+											setColumns(prev => {
+												const columnKey =
+													key as keyof typeof sortableColumns;
+												return {
+													...prev,
+													[columnKey]: {
+														...prev[columnKey],
+														isDisplayed: column.isDisplayed
+													}
+												};
+											})
 										}
 										onMouseLeave={() => setChevronMenu(false)}
 									/>
