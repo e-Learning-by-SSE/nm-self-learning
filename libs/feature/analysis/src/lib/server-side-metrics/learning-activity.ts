@@ -62,9 +62,9 @@ export function getActivityTimestamps(events: ActivityEvent[]): Date[] {
 	return timestamps;
 }
 
-export async function getLearningActivity(username: string) {
+export async function getLearningActivity(username: string, courseId?: string) {
 	const events = await database.eventLog.findMany({
-		where: { username, type: { startsWith: "LESSON_" } },
+		where: { username, ...(courseId ? { courseId } : {}), type: { startsWith: "LESSON_" } },
 		select: { courseId: true, resourceId: true, createdAt: true, payload: true }
 	});
 	return getActivityTimestamps(events);

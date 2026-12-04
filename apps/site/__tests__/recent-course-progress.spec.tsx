@@ -8,13 +8,15 @@ jest.mock("@self-learning/api-client", () => ({
 jest.mock("next-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string, values?: Record<string, unknown>) =>
-			key === "Course_Progress_Label"
-				? `Progress: ${values?.title}`
-				: key === "Course_Lessons_Completed"
-					? `${values?.completed}/${values?.total}`
-					: key === "Course_Group_Page"
-						? `Page ${values?.page}/${values?.total}`
-						: key
+			key === "Course_Analysis_Open"
+				? `Analysis: ${values?.title}`
+				: key === "Course_Progress_Label"
+					? `Progress: ${values?.title}`
+					: key === "Course_Lessons_Completed"
+						? `${values?.completed}/${values?.total}`
+						: key === "Course_Group_Page"
+							? `Page ${values?.page}/${values?.total}`
+							: key
 	})
 }));
 
@@ -47,9 +49,15 @@ describe("recent course progress", () => {
 				.getByRole("progressbar", { name: "Progress: Course 0" })
 				.getAttribute("aria-valuenow")
 		).toBe("50");
-		expect(screen.getByRole("link", { name: "Course 0" }).getAttribute("href")).toBe(
-			"/courses/course-0"
+		expect(screen.getByRole("link", { name: "Analysis: Course 0" }).getAttribute("href")).toBe(
+			"/learning-analytics/0"
 		);
+		expect(
+			screen
+				.getByRole("progressbar", { name: "Progress: Course 0" })
+				.closest("a")
+				?.getAttribute("href")
+		).toBe("/learning-analytics/0");
 		expect(screen.getAllByText("1/2")).toHaveLength(5);
 		fireEvent.click(screen.getByRole("button", { name: "Next_Course_Group" }));
 		expect(screen.getAllByRole("progressbar")).toHaveLength(1);

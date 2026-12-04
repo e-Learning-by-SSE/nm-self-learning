@@ -37,4 +37,13 @@ describe("learning activity", () => {
 			select: { courseId: true, resourceId: true, createdAt: true, payload: true }
 		});
 	});
+	it("filters course activity by both the authenticated user and selected course", async () => {
+		const findMany = database.eventLog.findMany as jest.Mock;
+		findMany.mockResolvedValue([]);
+		await getLearningActivity("alice", "course-a");
+		expect(findMany).toHaveBeenCalledWith({
+			where: { username: "alice", courseId: "course-a", type: { startsWith: "LESSON_" } },
+			select: { courseId: true, resourceId: true, createdAt: true, payload: true }
+		});
+	});
 });

@@ -2,9 +2,11 @@ import { useMemo } from "react";
 import { trpc } from "@self-learning/api-client";
 import { useTranslation } from "next-i18next";
 
-export function GeneralHeatmap() {
+export function GeneralHeatmap({ courseId }: { courseId?: string }) {
 	const { t, i18n } = useTranslation("student-analytics");
-	const { data, isLoading, isError } = trpc.metrics.getLearningActivity.useQuery();
+	const { data, isLoading, isError } = trpc.metrics.getLearningActivity.useQuery(
+		courseId ? { courseId } : undefined
+	);
 	const distributions = useMemo(() => {
 		const periods = Array<number>(5).fill(0);
 		const weekdays = Array<number>(7).fill(0);
@@ -68,9 +70,15 @@ export function GeneralHeatmap() {
 			className="w-full rounded-lg border border-light-border bg-white shadow-sm p-4 sm:p-6"
 		>
 			<h2 id="learning-activity-title" className="text-xl font-semibold text-gray-800 mb-2">
-				{t("Activity_Distribution_Title")}
+				{t(courseId ? "Course_Activity_Distribution_Title" : "Activity_Distribution_Title")}
 			</h2>
-			<p className="mb-5 text-sm text-gray-500">{t("Activity_Distribution_Description")}</p>
+			<p className="mb-5 text-sm text-gray-500">
+				{t(
+					courseId
+						? "Course_Activity_Distribution_Description"
+						: "Activity_Distribution_Description"
+				)}
+			</p>
 			{isLoading ? (
 				<p role="status" className="text-sm text-gray-500">
 					{t("loading")}

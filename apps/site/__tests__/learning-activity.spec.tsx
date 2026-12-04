@@ -3,7 +3,7 @@ import { GeneralHeatmap } from "../../../libs/feature/analysis/src/lib/component
 
 const mockQuery = jest.fn();
 jest.mock("@self-learning/api-client", () => ({
-	trpc: { metrics: { getLearningActivity: { useQuery: () => mockQuery() } } }
+	trpc: { metrics: { getLearningActivity: { useQuery: (input: unknown) => mockQuery(input) } } }
 }));
 jest.mock("next-i18next", () => ({
 	useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } })
@@ -41,6 +41,13 @@ describe("learning activity distributions", () => {
 			).toContain("16.7%");
 		}
 	});
+	it("requests activity for the selected course and shows a course-specific heading", () => {
+		mockQuery.mockReturnValue({ data: [new Date(2024, 0, 1, 10)] });
+		render(<GeneralHeatmap courseId="course-a" />);
+		expect(mockQuery).toHaveBeenLastCalledWith({ courseId: "course-a" });
+		expect(screen.getByText("Course_Activity_Distribution_Title")).toBeTruthy();
+	});
+
 	it.each([
 		[{ isLoading: true }, "loading"],
 		[{ isError: true }, "Activity_Distribution_Error"],

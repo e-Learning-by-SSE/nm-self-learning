@@ -58,9 +58,7 @@ export function TimeAllocation() {
 					</div>
 				)}
 			</div>
-			<p className="-mt-2 mb-4 text-xs text-gray-500">
-				{t("Course_Time_Estimate_Note")}
-			</p>
+			<p className="-mt-2 mb-4 text-xs text-gray-500">{t("Course_Time_Estimate_Note")}</p>
 			{isLoading ? (
 				<p role="status" className="text-sm text-gray-500">
 					{t("loading")}
@@ -73,29 +71,29 @@ export function TimeAllocation() {
 				<p className="text-sm text-gray-500">{t("noDataAvailable")}</p>
 			) : (
 				<>
-					<ul
-						className="space-y-4"
-						aria-label={t("timeAllocationTitle")}
-					>
+					<ul className="space-y-4" aria-label={t("timeAllocationTitle")}>
 						{visibleCourses?.map(course => (
 							<li key={course.courseId}>
-								<div className="flex items-baseline gap-3">
-									<Link
-										href={`/courses/${encodeURIComponent(course.slug)}`}
-										className="font-medium text-c-primary hover:underline break-words min-w-0"
-									>
-										{course.title}
-									</Link>
-								</div>
-								<div
-									aria-hidden="true"
-									className="mt-2 h-3 overflow-hidden rounded-full bg-gray-200"
+								<Link
+									href={`/learning-analytics/${encodeURIComponent(course.courseId)}`}
+									aria-label={t("Course_Analysis_Open", { title: course.title })}
+									className="block rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-c-primary"
 								>
+									<span className="font-medium text-c-primary hover:underline break-words">
+										{course.title}
+									</span>
 									<div
-										className="h-full rounded-full bg-c-primary"
-										style={{ width: `${(course.seconds / maxSeconds) * 100}%` }}
-									/>
-								</div>
+										aria-hidden="true"
+										className="mt-2 h-3 overflow-hidden rounded-full bg-gray-200"
+									>
+										<div
+											className="h-full rounded-full bg-c-primary"
+											style={{
+												width: `${maxSeconds > 0 ? (course.seconds / maxSeconds) * 100 : 0}%`
+											}}
+										/>
+									</div>
+								</Link>
 								<p className="mt-1 text-xs text-gray-500">
 									{formatDuration(course.seconds)}
 								</p>
@@ -103,7 +101,10 @@ export function TimeAllocation() {
 						))}
 					</ul>
 					{pageCount > 0 && (
-						<p className="mt-auto pt-4 text-center text-sm text-gray-500" aria-live="polite">
+						<p
+							className="mt-auto pt-4 text-center text-sm text-gray-500"
+							aria-live="polite"
+						>
 							{t("Course_Group_Page", { page: currentPage + 1, total: pageCount })}
 						</p>
 					)}

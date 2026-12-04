@@ -1,8 +1,14 @@
 import { authProcedure, t } from "../trpc";
 import { z } from "zod";
+import { database } from "@self-learning/database/server";
 import { getCurrentLecturePeriod } from "./university-semester";
 import { getRecentCourseProgress } from "@self-learning/completion/server";
-import { getCourseLearningTimes, getLearningActivity } from "@self-learning/analysis/server";
+import {
+	getCourseLearningTimes,
+	getCourseLessonAnalytics,
+	getCourseQuizResults,
+	getLearningActivity
+} from "@self-learning/analysis/server";
 import {
 	getStudentMetric_LearningTime,
 	getStudentMetric_DailyLearningTime,
@@ -28,8 +34,31 @@ function metricsQuery<T>(handler: (userId: string) => Promise<T>) {
 }
 
 export const MetricsRouter = t.router({
-	getLearningActivity: authProcedure.query(({ ctx }) => getLearningActivity(ctx.user.name)),
+	getLearningActivity: authProcedure
+		.input(z.object({ courseId: z.string().min(1) }).optional())
+		.query(({ ctx, input }) => getLearningActivity(ctx.user.name, input?.courseId)),
 	getCourseLearningTimes: authProcedure.query(({ ctx }) => getCourseLearningTimes(ctx.user.name)),
+	getLearnerCourseLink: authProcedure
+		.input(z.object({ courseId: z.string().min(1) }))
+		.query(async ({ ctx, input }) => {
+			const where = { username: ctx.user.name, courseId: input.courseId };
+			const [enrollment, activity, started] = await Promise.all([
+				database.enrollment.findFirst({ where, select: { id: true } }),
+				database.eventLog.findFirst({ where, select: { id: true } }),
+				database.startedLesson.findFirst({ where, select: { startedLessonId: true } })
+			]);
+			if (!enrollment && !activity && !started) return null;
+			return database.course.findUnique({
+				where: { courseId: input.courseId },
+				select: { slug: true, title: true }
+			});
+		}),
+	getCourseLessonAnalytics: authProcedure
+		.input(z.object({ courseId: z.string().min(1) }))
+		.query(({ ctx, input }) => getCourseLessonAnalytics(ctx.user.name, input.courseId)),
+	getCourseQuizResults: authProcedure
+		.input(z.object({ courseId: z.string().min(1) }))
+		.query(({ ctx, input }) => getCourseQuizResults(ctx.user.name, input.courseId)),
 	getRecentCourseProgress: authProcedure.query(({ ctx }) =>
 		getRecentCourseProgress(ctx.user.name)
 	),

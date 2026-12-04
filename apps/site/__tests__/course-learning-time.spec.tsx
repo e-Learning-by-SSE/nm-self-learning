@@ -8,6 +8,7 @@ jest.mock("@self-learning/api-client", () => ({
 jest.mock("next-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string, values?: Record<string, unknown>) => {
+			if (key === "Course_Analysis_Open") return `Analysis: ${values?.title}`;
 			if (key === "Course_Time_Hours_Minutes") return `${values?.hours}h ${values?.minutes}m`;
 			if (key === "Course_Time_Minutes") return `${values?.minutes}m`;
 			return key;
@@ -25,9 +26,14 @@ describe("course learning time chart", () => {
 		});
 		render(<TimeAllocation />);
 		const list = screen.getByRole("list", { name: "timeAllocationTitle" });
-		expect(within(list).getByRole("link", { name: "First" }).getAttribute("href")).toBe(
-			"/courses/first-course"
-		);
+		expect(
+			within(list).getByRole("link", { name: "Analysis: First" }).getAttribute("href")
+		).toBe("/learning-analytics/a");
+		expect(
+			within(list)
+				.getByRole("link", { name: "Analysis: First" })
+				.querySelector("[aria-hidden=true]")
+		).toBeTruthy();
 		expect(within(list).getByText("1h 30m")).toBeTruthy();
 		expect(within(list).getByText("2m")).toBeTruthy();
 		expect(screen.getByText("Course_Time_Estimate_Note")).toBeTruthy();

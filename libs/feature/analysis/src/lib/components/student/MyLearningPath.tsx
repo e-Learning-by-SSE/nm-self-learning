@@ -61,31 +61,33 @@ export function MyLearningPath() {
 				<ul className="mt-6 space-y-4">
 					{visibleCourses?.map(course => (
 						<li key={course.courseId}>
-							<div className="flex items-baseline justify-between gap-3">
-								<Link
-										href={`/courses/${encodeURIComponent(course.slug)}`}
-										className="font-medium text-c-primary hover:underline break-words min-w-0"
-									>
-								>
-									{course.title}
-								</Link>
-								<span className="shrink-0 text-sm font-medium text-gray-700">
-									{course.progress}%
-								</span>
-							</div>
-							<div
-								role="progressbar"
-								aria-label={t("Course_Progress_Label", { title: course.title })}
-								aria-valuemin={0}
-								aria-valuemax={100}
-								aria-valuenow={course.progress}
-								className="mt-2 h-3 overflow-hidden rounded-full bg-gray-200"
+							<Link
+								href={`/learning-analytics/${encodeURIComponent(course.courseId)}`}
+								aria-label={t("Course_Analysis_Open", { title: course.title })}
+								className="block rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-c-primary"
 							>
+								<div className="flex items-baseline justify-between gap-3">
+									<span className="font-medium text-c-primary hover:underline break-words min-w-0">
+										{course.title}
+									</span>
+									<span className="shrink-0 text-sm font-medium text-gray-700">
+										{course.progress}%
+									</span>
+								</div>
 								<div
-									className="h-full rounded-full bg-c-primary"
-									style={{ width: `${course.progress}%` }}
-								/>
-							</div>
+									role="progressbar"
+									aria-label={t("Course_Progress_Label", { title: course.title })}
+									aria-valuemin={0}
+									aria-valuemax={100}
+									aria-valuenow={course.progress}
+									className="mt-2 h-3 overflow-hidden rounded-full bg-gray-200"
+								>
+									<div
+										className="h-full rounded-full bg-c-primary"
+										style={{ width: `${course.progress}%` }}
+									/>
+								</div>
+							</Link>
 							<p className="mt-1 text-xs text-gray-500">
 								{t("Course_Lessons_Completed", {
 									completed: course.completedLessonCount,
