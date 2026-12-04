@@ -6,5 +6,15 @@
 	"Remove_Course_Confirm": "Really remove course \"{{title}}\" from this $t(common:Focus)?",
 	"Course_Removed_Toast_Title": "Course removed",
 	"Course_Removed_Toast_Subtitle": "Course \"{{title}}\" was removed.",
-	"Remove_From_Specialization": "Remove from $t(common:Focus)"
+	"Remove_From_Specialization": "Remove from $t(common:Focus)",
+	"Created": "Specialization created",
+	"Updated": "Specialization updated",
+	"Create_Title": "Create specialization",
+	"Edit_Title": "Edit specialization",
+	"New_Title": "New specialization",
+	"Information_Description": "Information about this specialization.",
+	"Subtitle_Description": "Describe this specialization in 2-3 sentences.",
+	"Group_Access_Description": "Groups that can access this specialization",
+	"Card_Image_Title": "Image (card)",
+	"Card_Image_Description": "Image displayed on cards."
 }

@@ -13,13 +13,14 @@ import { database } from "@self-learning/database/server";
 import { withAuth } from "@self-learning/util/auth/server";
 import { AccessLevel } from "@self-learning/database";
 import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 
 type EditSpecializationProps = {
 	specialization: Specialization;
 };
 
 export const getServerSideProps = withTranslations(
-	["common", "feature-teaching"],
+	["common", "feature-teaching", "pages-specialization-management"],
 	withAuth<EditSpecializationProps>(async (ctx, user) => {
 		const specializationId = ctx.params?.specializationId;
 
@@ -69,6 +70,7 @@ export const getServerSideProps = withTranslations(
 );
 
 export default function SpecializationEditPage({ specialization }: EditSpecializationProps) {
+	const { t } = useTranslation("pages-specialization-management");
 	const { mutateAsync: updateSpecialization } = trpc.specialization.update.useMutation();
 	const router = useRouter();
 	const { subjectId } = specialization;
@@ -80,13 +82,13 @@ export default function SpecializationEditPage({ specialization }: EditSpecializ
 				data: specFromForm
 			});
 
-			showToast({ type: "success", title: "Spezialisierung geändert", subtitle: spec.title });
+			showToast({ type: "success", title: t("Updated"), subtitle: spec.title });
 			router.push(`/teaching/subjects/${subjectId}/${spec.specializationId}/edit`);
 		} catch (error) {
 			console.error(error);
 
 			if (error instanceof TRPCClientError) {
-				showToast({ type: "error", title: "Fehler", subtitle: error.message });
+				showToast({ type: "error", title: t("common:Error"), subtitle: error.message });
 			}
 		}
 	};

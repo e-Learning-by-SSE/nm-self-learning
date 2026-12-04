@@ -1,4 +1,6 @@
 {
 	"Specializations_Section_Subtitle": "$t(common:Focus_other) in this $t(common:Topic).",
-	"Create_Specialization": "Create $t(common:Focus)"
+	"Create_Specialization": "Create $t(common:Focus)",
+	"Updated_Title": "Subject updated",
+	"Updated_Message": "The subject \"{{title}}\" was updated."
 }
