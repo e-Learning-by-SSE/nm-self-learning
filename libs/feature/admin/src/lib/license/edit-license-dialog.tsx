@@ -219,10 +219,7 @@ function LicenseDataEditSection() {
 				<LabeledField label={t("License_Text_Label")} error={errors.licenseText?.message}>
 					<textarea className="textfield" {...register("licenseText")} />
 				</LabeledField>
-				<LabeledField
-					label={t("License_Options_Label")}
-					error={errors.licenseText?.message}
-				>
+				<LabeledField label={t("License_Options_Label")}>
 					<div className="flex flex-col">
 						<span className="flex items-center gap-2">
 							<input
