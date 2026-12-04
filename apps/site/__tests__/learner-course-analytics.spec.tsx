@@ -122,6 +122,7 @@ test("shows only the selected course's progress, time, daily activity and quiz r
 	expect(screen.getByText("1/2")).toBeTruthy();
 	expect(screen.getAllByText("2 min")).toHaveLength(2);
 	expect(screen.getByText("Jan 2, 2026")).toBeTruthy();
+	expect(screen.getByRole("list", { name: "Course_Analysis_Activity" }).tabIndex).toBe(0);
 	expect(screen.queryByText("Jan 3, 2026")).toBeNull();
 	const table = screen.getByRole("table");
 	expect(within(table).getByRole("rowheader", { name: "Chapter one" })).toBeTruthy();

@@ -203,7 +203,11 @@ export default function LearnerCourseAnalyticsPage() {
 									{t("Course_Analysis_Activity_Note")}
 								</p>
 								{daily.length ? (
-									<ul className="mt-4 max-h-96 space-y-3 overflow-y-auto">
+									<ul
+										tabIndex={0}
+										aria-labelledby="course-activity-title"
+										className="mt-4 max-h-96 space-y-3 overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-c-primary"
+									>
 										{daily.map(row => {
 											const date = new Date(row.day);
 											const label = new Intl.DateTimeFormat(i18n.language, {
