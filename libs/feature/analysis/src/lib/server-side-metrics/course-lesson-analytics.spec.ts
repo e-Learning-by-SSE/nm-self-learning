@@ -61,6 +61,7 @@ test("returns the personal outline in order with per-unit time and quiz attempts
 					slug: "b",
 					courseSlug: "course-slug",
 					completed: false,
+					hasEvents: false,
 					seconds: null,
 					correctAnswers: 0,
 					wrongAnswers: 0
@@ -76,6 +77,7 @@ test("returns the personal outline in order with per-unit time and quiz attempts
 					slug: "a",
 					courseSlug: "course-slug",
 					completed: true,
+					hasEvents: true,
 					seconds: 90,
 					correctAnswers: 1,
 					wrongAnswers: 1

@@ -1,5 +1,5 @@
 import { database } from "@self-learning/database/server";
-import { getActivityTimestamps, getLearningActivity } from "./learning-activity";
+import { getActivityTimestamps, getLearningActivity, getQuizActivity } from "./learning-activity";
 
 jest.mock("@self-learning/database/server", () => ({
 	database: { eventLog: { findMany: jest.fn() } }
@@ -13,6 +13,23 @@ const event = (minute: number, payload: unknown, resourceId = "lesson") => ({
 });
 
 describe("learning activity", () => {
+	it("returns valid quiz submissions for the user and selected course", async () => {
+		const findMany = database.eventLog.findMany as jest.Mock;
+		findMany.mockResolvedValue([
+			event(0, { solved: true }),
+			event(1, { solved: false }),
+			event(2, { solved: "true" }),
+			event(3, null)
+		]);
+		expect(await getQuizActivity("alice", "course-a")).toEqual([
+			{ createdAt: new Date(0), solved: true },
+			{ createdAt: new Date(60000), solved: false }
+		]);
+		expect(findMany).toHaveBeenCalledWith({
+			where: { username: "alice", courseId: "course-a", type: "LESSON_QUIZ_SUBMISSION" },
+			select: { createdAt: true, payload: true }
+		});
+	});
 	it("counts each attempt once and groups older events into sessions without duplicating identified attempts", () => {
 		const activities = getActivityTimestamps([
 			event(12, { lessonAttemptId: "a" }),

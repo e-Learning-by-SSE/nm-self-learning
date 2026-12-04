@@ -8,6 +8,7 @@ import {
 	getCourseLessonAnalytics,
 	getCourseQuizResults,
 	getLearningActivity,
+	getQuizActivity,
 	getDailyLearningTime,
 	getHourlyLearningTime,
 	getDailyLearningTimeByCourse,
@@ -24,6 +25,9 @@ export const MetricsRouter = t.router({
 	getLearningActivity: authProcedure
 		.input(z.object({ courseId: z.string().min(1) }).optional())
 		.query(({ ctx, input }) => getLearningActivity(ctx.user.name, input?.courseId)),
+	getQuizActivity: authProcedure
+		.input(z.object({ courseId: z.string().min(1) }).optional())
+		.query(({ ctx, input }) => getQuizActivity(ctx.user.name, input?.courseId)),
 	getCourseLearningTimes: authProcedure.query(({ ctx }) => getCourseLearningTimes(ctx.user.name)),
 	getLearnerCourseLink: authProcedure
 		.input(z.object({ courseId: z.string().min(1) }))

@@ -48,6 +48,9 @@ export default function LearnerCourseAnalyticsPage() {
 	const wrong = quizQuery.data?.wrongAnswers ?? 0;
 	const total = correct + wrong;
 	const maxDaily = Math.max(0, ...daily.map(row => row.timeSeconds));
+	const hasLessonEvents = lessonsQuery.data?.some(chapter =>
+		chapter.lessons.some(lesson => lesson.hasEvents)
+	);
 
 	function formatDuration(seconds: number) {
 		const minutes = Math.round(seconds / 60);
@@ -263,6 +266,10 @@ export default function LearnerCourseAnalyticsPage() {
 								<p className="mt-4 text-gray-500">
 									{t("Course_Analysis_Units_Empty")}
 								</p>
+							) : !hasLessonEvents ? (
+								<p className="mt-4 text-gray-500">
+									{t("Course_Analysis_Units_No_Statistics")}
+								</p>
 							) : (
 								<div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
 									<table className="w-full text-left text-sm">
@@ -388,9 +395,13 @@ export default function LearnerCourseAnalyticsPage() {
 									</table>
 								</div>
 							)}
-							<p className="mt-3 text-sm text-neutral-600">
-								{t("Course_Analysis_Units_Note")}
-							</p>
+							{hasLessonEvents &&
+								!lessonsQuery.isFetching &&
+								!lessonsQuery.isError && (
+									<p className="mt-3 text-sm text-neutral-600">
+										{t("Course_Analysis_Units_Note")}
+									</p>
+								)}
 						</section>
 					</>
 				)}

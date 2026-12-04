@@ -81,6 +81,7 @@ export async function getCourseLessonAnalytics(username: string, courseId: strin
 				...lesson,
 				courseSlug: course.slug,
 				completed: completedIds.has(lessonId),
+				hasEvents: lessonEvents.length > 0,
 				seconds,
 				...quiz
 			}

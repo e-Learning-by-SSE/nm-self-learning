@@ -69,3 +69,15 @@ export async function getLearningActivity(username: string, courseId?: string) {
 	});
 	return getActivityTimestamps(events);
 }
+
+export async function getQuizActivity(username: string, courseId?: string) {
+	const events = await database.eventLog.findMany({
+		where: { username, ...(courseId ? { courseId } : {}), type: "LESSON_QUIZ_SUBMISSION" },
+		select: { createdAt: true, payload: true }
+	});
+	return events.flatMap(({ createdAt, payload }) => {
+		if (!payload || typeof payload !== "object" || Array.isArray(payload)) return [];
+		const solved = (payload as Record<string, unknown>)["solved"];
+		return typeof solved === "boolean" ? [{ createdAt, solved }] : [];
+	});
+}

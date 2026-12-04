@@ -58,6 +58,7 @@ beforeEach(() => {
 						slug: "unit one",
 						title: "Unit one",
 						completed: true,
+						hasEvents: true,
 						seconds: 120,
 						correctAnswers: 3,
 						wrongAnswers: 1
@@ -73,6 +74,7 @@ beforeEach(() => {
 						slug: "unit-two",
 						title: "Unit two",
 						completed: false,
+						hasEvents: false,
 						seconds: null,
 						correctAnswers: 0,
 						wrongAnswers: 0
@@ -190,4 +192,12 @@ test("refreshes the table before showing cached completion statuses", () => {
 	render(<LearnerCourseAnalyticsPage />);
 	expect(screen.queryByText("Old unit")).toBeNull();
 	expect(screen.getByRole("status")).toBeTruthy();
+});
+
+test("hides the unit table when no lesson events are available", () => {
+	lessons.mockReturnValue({ data: [{ title: "Chapter", lessons: [{ hasEvents: false }] }] });
+	render(<LearnerCourseAnalyticsPage />);
+	expect(screen.queryByRole("table")).toBeNull();
+	expect(screen.getByText("Course_Analysis_Units_No_Statistics")).toBeTruthy();
+	expect(screen.queryByText("Course_Analysis_Units_Note")).toBeNull();
 });

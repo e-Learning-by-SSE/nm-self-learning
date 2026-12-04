@@ -1,15 +1,47 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { GeneralHeatmap } from "../../../libs/feature/analysis/src/lib/components/student/GeneralHeatmap";
 
 const mockQuery = jest.fn();
+const mockQuizQuery = jest.fn();
 jest.mock("@self-learning/api-client", () => ({
-	trpc: { metrics: { getLearningActivity: { useQuery: (input: unknown) => mockQuery(input) } } }
+	trpc: {
+		metrics: {
+			getLearningActivity: { useQuery: (input: unknown) => mockQuery(input) },
+			getQuizActivity: { useQuery: (input: unknown) => mockQuizQuery(input) }
+		}
+	}
 }));
 jest.mock("next-i18next", () => ({
 	useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } })
 }));
 
 describe("learning activity distributions", () => {
+	beforeEach(() => mockQuizQuery.mockReturnValue({}));
+	it("switches to quiz success rates and distinguishes missing submissions from failures", () => {
+		mockQuery.mockReturnValue({ data: [] });
+		mockQuizQuery.mockReturnValue({
+			data: [
+				{ createdAt: new Date(2024, 0, 1, 10), solved: true },
+				{ createdAt: new Date(2024, 0, 1, 10), solved: false },
+				{ createdAt: new Date(2024, 1, 6, 15), solved: false }
+			]
+		});
+		render(<GeneralHeatmap courseId="course-a" />);
+		fireEvent.change(screen.getByLabelText("Activity_Metric_Label"), {
+			target: { value: "quiz" }
+		});
+		const day = screen.getByRole("region", { name: "Activity_Distribution_Day" });
+		expect(
+			within(day).getByText("Activity_Period_Morning").parentElement?.textContent
+		).toContain("50%");
+		expect(
+			within(day).getByText("Activity_Period_Afternoon").parentElement?.textContent
+		).toContain("0%");
+		expect(within(day).getByText("Activity_Period_Night").parentElement?.textContent).toContain(
+			"—"
+		);
+		expect(mockQuizQuery).toHaveBeenLastCalledWith({ courseId: "course-a" });
+	});
 	it("groups local dates into day periods, weekdays and months and shows relative shares", () => {
 		mockQuery.mockReturnValue({
 			data: [new Date(2024, 0, 1, 10), new Date(2024, 1, 6, 10), new Date(2024, 0, 1, 11)]
