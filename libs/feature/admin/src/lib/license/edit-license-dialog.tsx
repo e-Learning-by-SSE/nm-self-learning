@@ -154,7 +154,7 @@ function LicenseForm({
 
 				<LicenseDataEditSection />
 
-				<DialogActions abortLabel="Abort" onClose={onClose}>
+				<DialogActions abortLabel={t("common:Close")} onClose={onClose}>
 					<button className="btn-primary" type="submit">
 						{t("Save_License_Button")}
 					</button>
