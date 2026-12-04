@@ -1,4 +1,7 @@
 import { database } from "@self-learning/database/server";
+import type { Prisma } from "@self-learning/database/server";
+
+type MetricsDatabase = Pick<Prisma.TransactionClient, "eventLog" | "course">;
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -52,22 +55,22 @@ function dailyTotals(sessions: Session[]) {
 	return [...totals.values()].sort((a, b) => a.day.getTime() - b.day.getTime());
 }
 
-async function getEvents(username: string) {
-	return database.eventLog.findMany({
+async function getEvents(username: string, client: MetricsDatabase) {
+	return client.eventLog.findMany({
 		where: { username },
 		select: { createdAt: true, courseId: true }
 	});
 }
 
-export async function getDailyLearningTime(username: string) {
-	return dailyTotals(makeSessions(await getEvents(username), false)).map(
+export async function getDailyLearningTime(username: string, client: MetricsDatabase = database) {
+	return dailyTotals(makeSessions(await getEvents(username, client), false)).map(
 		({ day, timeSeconds }) => ({ day, timeSeconds })
 	);
 }
 
-export async function getHourlyLearningTime(username: string) {
+export async function getHourlyLearningTime(username: string, client: MetricsDatabase = database) {
 	const totals = new Map<number, number>();
-	for (const { start, end } of makeSessions(await getEvents(username), false)) {
+	for (const { start, end } of makeSessions(await getEvents(username, client), false)) {
 		for (let hour = Math.floor(start / HOUR_MS) * HOUR_MS; hour < end; hour += HOUR_MS) {
 			const seconds = (Math.min(end, hour + HOUR_MS) - Math.max(start, hour)) / 1000;
 			if (seconds > 0) totals.set(hour, (totals.get(hour) ?? 0) + seconds);
@@ -78,11 +81,14 @@ export async function getHourlyLearningTime(username: string) {
 		.map(([hour, timeSeconds]) => ({ hour: new Date(hour), timeSeconds }));
 }
 
-export async function getDailyLearningTimeByCourse(username: string) {
-	const daily = dailyTotals(makeSessions(await getEvents(username), true));
+export async function getDailyLearningTimeByCourse(
+	username: string,
+	client: MetricsDatabase = database
+) {
+	const daily = dailyTotals(makeSessions(await getEvents(username, client), true));
 	const ids = [...new Set(daily.flatMap(row => (row.courseId ? [row.courseId] : [])))];
 	const courses = ids.length
-		? await database.course.findMany({
+		? await client.course.findMany({
 				where: { courseId: { in: ids } },
 				select: { courseId: true, title: true }
 			})
@@ -95,10 +101,10 @@ export async function getDailyLearningTimeByCourse(username: string) {
 	);
 }
 
-export async function getLearningStreak(username: string) {
+export async function getLearningStreak(username: string, client: MetricsDatabase = database) {
 	const days = [
 		...new Set(
-			(await getEvents(username))
+			(await getEvents(username, client))
 				.map(event => Math.floor(event.createdAt.getTime() / DAY_MS))
 				.filter(Number.isFinite)
 		)
@@ -116,8 +122,8 @@ export async function getLearningStreak(username: string) {
 	return { currentStreakDays, longestStreakDays };
 }
 
-export async function getHourlyQuizResults(username: string) {
-	const events = await database.eventLog.findMany({
+export async function getHourlyQuizResults(username: string, client: MetricsDatabase = database) {
+	const events = await client.eventLog.findMany({
 		where: { username, type: "LESSON_QUIZ_SUBMISSION" },
 		select: { createdAt: true, payload: true }
 	});
