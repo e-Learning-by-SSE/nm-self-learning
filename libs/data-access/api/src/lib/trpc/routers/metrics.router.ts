@@ -15,23 +15,10 @@ import {
 	getHourlyQuizResults
 } from "@self-learning/analysis/server";
 import {
-	getStudentMetric_LearningTime,
-	getStudentMetric_LearningTimeByCourse,
-	getStudentMetric_CoursesCompletedBySubject,
-	getStudentMetric_AverageQuizAnswers,
 	getAuthorMetric_AverageCourseCompletionRate,
 	getAuthorCourseLessonActivity,
 	getSubjects
 } from "@self-learning/database/server";
-
-/**
- * Helper to create Metrics query endpoints that accept an optional userId
- */
-function metricsQuery<T>(handler: (userId: string) => Promise<T>) {
-	return authProcedure.query(async ({ ctx }) => {
-		return handler(ctx.user.id);
-	});
-}
 
 export const MetricsRouter = t.router({
 	getLearningActivity: authProcedure
@@ -63,24 +50,18 @@ export const MetricsRouter = t.router({
 		getRecentCourseProgress(ctx.user.name)
 	),
 	getCurrentLecturePeriod: authProcedure.query(() => getCurrentLecturePeriod()),
-	getStudentMetric_LearningTime: metricsQuery(getStudentMetric_LearningTime),
 	getStudentMetric_DailyLearningTime: authProcedure.query(({ ctx }) =>
 		getDailyLearningTime(ctx.user.name)
 	),
 	getStudentMetric_HourlyLearningTime: authProcedure.query(({ ctx }) =>
 		getHourlyLearningTime(ctx.user.name)
 	),
-	getStudentMetric_LearningTimeByCourse: metricsQuery(getStudentMetric_LearningTimeByCourse),
 	getStudentMetric_DailyLearningTimeByCourse: authProcedure.query(({ ctx }) =>
 		getDailyLearningTimeByCourse(ctx.user.name)
-	),
-	getStudentMetric_CoursesCompletedBySubject: metricsQuery(
-		getStudentMetric_CoursesCompletedBySubject
 	),
 	getStudentMetric_LearningStreak: authProcedure.query(({ ctx }) =>
 		getLearningStreak(ctx.user.name)
 	),
-	getStudentMetric_AverageQuizAnswers: metricsQuery(getStudentMetric_AverageQuizAnswers),
 	getStudentMetric_HourlyAverageQuizAnswers: authProcedure.query(({ ctx }) =>
 		getHourlyQuizResults(ctx.user.name)
 	),

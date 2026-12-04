@@ -5,7 +5,6 @@ generator client {
     moduleFormat           = "esm"
     generatedFileExtension = "ts"
     importFileExtension    = "ts"
-    previewFeatures        = ["views"]
 }
 
 datasource db {
