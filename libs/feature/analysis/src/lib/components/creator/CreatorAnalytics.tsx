@@ -137,6 +137,7 @@ function ChartCard({
 			<div className="relative p-5" style={{ height: 380 }}>
 				<canvas
 					ref={canvasRef}
+					aria-label={title}
 					className={onSelect ? "cursor-pointer" : undefined}
 					onClick={event => {
 						const chart = chartRef.current;

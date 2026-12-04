@@ -3,9 +3,13 @@
 import { withTranslations } from "@self-learning/api";
 import { useTranslation } from "next-i18next";
 import { useSession } from "next-auth/react";
-import { useState } from "react";
+import { useRouter } from "next/router";
 
-import { StudentAnalytics, CreatorAnalytics } from "@self-learning/analysis";
+import {
+	StudentAnalytics,
+	CreatorAnalytics,
+	LearningStatisticsNotice
+} from "@self-learning/analysis";
 import { LoadingBox, Tab, Tabs } from "@self-learning/ui/common";
 import { useEnrollments } from "@self-learning/enrollment";
 
@@ -19,8 +23,19 @@ export const getServerSideProps = withTranslations(["common", "student-analytics
 export default function LearningAnalyticsPage() {
 	const { t } = useTranslation("student-analytics");
 	const { data: session } = useSession();
+	const router = useRouter();
 	const enrollments = useEnrollments();
-	const [selectedTab, setSelectedTab] = useState(0);
+	const selectedTab = router.query.analyticsTab === "student" ? 1 : 0;
+	const handleTabChange = (index: number) => {
+		void router.replace(
+			{
+				pathname: router.pathname,
+				query: { ...router.query, analyticsTab: index === 1 ? "student" : "creator" }
+			},
+			undefined,
+			{ shallow: true, scroll: false }
+		);
+	};
 	const user = session?.user;
 
 	if (!user) {
@@ -44,7 +59,7 @@ export default function LearningAnalyticsPage() {
 		return (
 			<div className="bg-gray-50 min-h-screen">
 				<div className="flex flex-col px-4 max-w-(--breakpoint-xl) mx-auto">
-					<Tabs selectedIndex={selectedTab} onChange={setSelectedTab}>
+					<Tabs selectedIndex={selectedTab} onChange={handleTabChange}>
 						<Tab>{t("Creator_Analytics")}</Tab>
 						<Tab>{t("My_Learning_Analytics")}</Tab>
 					</Tabs>
@@ -74,6 +89,7 @@ export default function LearningAnalyticsPage() {
 			>
 				{t("pageTitle_not_started", { name: user.displayName || "" })}
 			</h1>
+			<LearningStatisticsNotice />
 		</div>
 	);
 }

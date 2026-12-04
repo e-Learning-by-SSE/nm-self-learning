@@ -1,4 +1,5 @@
 import { withTranslations } from "@self-learning/api";
+import { useTranslation } from "next-i18next";
 import { EnrollmentDetails, getEnrollmentDetails } from "@self-learning/enrollment/server";
 import {
 	ProgressBar,
@@ -22,7 +23,7 @@ interface CourseOverviewProps {
 }
 
 export const getServerSideProps = withTranslations(
-	["common"],
+	["common", "pages-profile-course-overview"],
 	withAuth<CourseOverviewProps>(async (context, user) => {
 		try {
 			return {
@@ -103,10 +104,10 @@ export default function CourseOverview({ enrollments }: CourseOverviewProps) {
 						selectedTab={selectedTab}
 						setSelectedTab={setSelectedTab}
 						enrollments={inProgress}
-						notFoundMessage={
-							searchQuery == ""
-								? "Derzeit ist kein Kurs angefangen."
-								: "Derzeit ist zu dieser Suchanfrage kein Kurs angefangen."
+						notFoundMessageKey={
+							searchQuery === ""
+								? "In_Progress_Empty_State"
+								: "In_Progress_Search_Empty_State"
 						}
 						searchQuery={searchQuery}
 						setSearchQuery={setSearchQuery}
@@ -117,10 +118,10 @@ export default function CourseOverview({ enrollments }: CourseOverviewProps) {
 						selectedTab={selectedTab}
 						setSelectedTab={setSelectedTab}
 						enrollments={complete}
-						notFoundMessage={
-							searchQuery == ""
-								? "Derzeit ist kein Kurs abgeschlossen."
-								: "Derzeit ist zu dieser Suchanfrage kein Kurs abgeschlossen."
+						notFoundMessageKey={
+							searchQuery === ""
+								? "Completed_Empty_State"
+								: "Completed_Search_Empty_State"
 						}
 						searchQuery={searchQuery}
 						setSearchQuery={setSearchQuery}
@@ -135,24 +136,25 @@ function TabContent({
 	selectedTab,
 	setSelectedTab,
 	enrollments,
-	notFoundMessage,
+	notFoundMessageKey,
 	searchQuery,
 	setSearchQuery
 }: {
 	selectedTab: number;
 	setSelectedTab: (v: number) => void;
 	enrollments: EnrollmentDetails[];
-	notFoundMessage: string;
+	notFoundMessageKey: string;
 	searchQuery: string;
 	setSearchQuery: (v: string) => void;
 }) {
+	const { t } = useTranslation("pages-profile-course-overview");
 	return (
 		<div className="flex h-full flex-col">
 			<div className="flex items-center justify-between border-b border-c-border-strong pb-2">
 				<div className="flex">
 					<Tabs selectedIndex={selectedTab} onChange={setSelectedTab}>
-						<Tab>In Bearbeitung</Tab>
-						<Tab>Abgeschlossen</Tab>
+						<Tab>{t("In_Progress_Tab")}</Tab>
+						<Tab>{t("Completed_Tab")}</Tab>
 					</Tabs>
 				</div>
 			</div>
@@ -160,7 +162,7 @@ function TabContent({
 				<UniversalSearchBar
 					searchQuery={searchQuery}
 					setSearchQuery={setSearchQuery}
-					placeHolder={"Kurse durchsuchen..."}
+					placeHolder={t("Courses_Search_Placeholder")}
 				/>
 			</div>
 
@@ -168,7 +170,7 @@ function TabContent({
 				{enrollments && enrollments.length > 0 ? (
 					<SortedTable enrollments={enrollments} />
 				) : (
-					<p className="py-4 text-center">{notFoundMessage}</p>
+					<p className="py-4 text-center">{t(notFoundMessageKey)}</p>
 				)}
 			</div>
 		</div>
@@ -176,6 +178,7 @@ function TabContent({
 }
 
 function SortedTable({ enrollments }: { enrollments: EnrollmentDetails[] }) {
+	const { t } = useTranslation("pages-profile-course-overview");
 	const [sortConfig, setSortConfig] = useState<{
 		key: string;
 		direction: "ascending" | "descending";
@@ -189,26 +192,26 @@ function SortedTable({ enrollments }: { enrollments: EnrollmentDetails[] }) {
 	const columns: Column[] = [
 		{
 			key: "title",
-			label: "Titel",
+			label: t("Column_Title"),
 			sortingFunction: (a: EnrollmentDetails, b: EnrollmentDetails) =>
 				a.course.title.localeCompare(b.course.title)
 		},
 		{
 			key: "author",
-			label: "Autor",
+			label: t("Column_Author"),
 			sortingFunction: (a: EnrollmentDetails, b: EnrollmentDetails) =>
 				a.course.authors[0].displayName.localeCompare(b.course.authors[0].displayName)
 		},
 		{
 			key: "progress",
-			label: "Fortschritt",
+			label: t("Column_Progress"),
 			sortingFunction: (a: EnrollmentDetails, b: EnrollmentDetails) =>
 				b.completions.courseCompletion.completionPercentage -
 				a.completions.courseCompletion.completionPercentage
 		},
 		{
 			key: "update",
-			label: "Letzte Bearbeitung",
+			label: t("Column_Last_Updated"),
 			sortingFunction: (a: EnrollmentDetails, b: EnrollmentDetails) =>
 				new Date(b.lastProgressUpdate).getTime() - new Date(a.lastProgressUpdate).getTime()
 		}
@@ -274,7 +277,9 @@ function SortedTable({ enrollments }: { enrollments: EnrollmentDetails[] }) {
 										/>
 									) : (
 										<div className="flex h-12 w-12 items-center justify-center rounded-lg bg-c-surface-2">
-											<span className="text-c-text-muted">Kein Bild</span>
+											<span className="text-c-text-muted">
+												{t("No_Course_Image")}
+											</span>
 										</div>
 									)}
 									<div>

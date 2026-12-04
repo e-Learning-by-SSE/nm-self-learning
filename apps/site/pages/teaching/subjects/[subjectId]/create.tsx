@@ -6,7 +6,7 @@ import {
 	specializationSchema,
 	toResourcePermissionsForm
 } from "@self-learning/types";
-import { ImageOrPlaceholder, SectionHeader, showToast } from "@self-learning/ui/common";
+import { ImageOrPlaceholder, SectionHeader, showToast, Trans } from "@self-learning/ui/common";
 import {
 	FieldHint,
 	Form,
@@ -19,6 +19,7 @@ import { SidebarEditorLayout, testResourceGuard } from "@self-learning/ui/layout
 import { TRPCClientError } from "@trpc/client";
 import { OpenAsJsonButton } from "@self-learning/ui/forms";
 import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 import { FormProvider, useForm } from "react-hook-form";
 import { withTranslations } from "@self-learning/api";
 import { GroupAccessEditor } from "@self-learning/teaching";
@@ -32,6 +33,7 @@ type CreateSpecializationProps = {
 };
 
 export default function SpecializationPage({ subjectId }: CreateSpecializationProps) {
+	const { t } = useTranslation("pages-specialization-management");
 	const router = useRouter();
 	const { mutateAsync: createSpecialization } = trpc.specialization.create.useMutation();
 
@@ -42,13 +44,13 @@ export default function SpecializationPage({ subjectId }: CreateSpecializationPr
 				data: specFromForm
 			});
 
-			showToast({ type: "success", title: "Spezialisierung erstellt", subtitle: spec.title });
+			showToast({ type: "success", title: t("Created"), subtitle: spec.title });
 			router.push(`/teaching/subjects/${subjectId}/${spec.specializationId}/edit`);
 		} catch (error) {
 			console.error(error);
 
 			if (error instanceof TRPCClientError) {
-				showToast({ type: "error", title: "Fehler", subtitle: error.message });
+				showToast({ type: "error", title: t("common:Error"), subtitle: error.message });
 			}
 		}
 	};
@@ -77,6 +79,7 @@ export function SpecializationEditor({
 	initialSpecialization: Specialization;
 	onSubmit: (specialization: Specialization) => void;
 }) {
+	const { t } = useTranslation("pages-specialization-management");
 	const form = useForm<Specialization>({
 		resolver: zodResolver(specializationSchema),
 		defaultValues: initialSpecialization
@@ -100,27 +103,30 @@ export function SpecializationEditor({
 						<>
 							<div>
 								<span className="font-semibold text-c-primary">
-									Spezialisierung {isNew ? "erstellen" : "bearbeiten"}
+									{t(isNew ? "Create_Title" : "Edit_Title")}
 								</span>
 
 								<h1 className="text-2xl">
-									{isNew ? "Neue Spezialisierung" : initialSpecialization.title}
+									{isNew ? t("New_Title") : initialSpecialization.title}
 								</h1>
 							</div>
 
 							<OpenAsJsonButton form={form} validationSchema={specializationSchema} />
 
 							<button className="btn-primary w-full" type="submit">
-								{isNew ? "Erstellen" : "Speichern"}
+								{isNew ? t("common:create") : t("common:save")}
 							</button>
 
 							<Form.SidebarSection>
 								<Form.SidebarSectionTitle
-									title="Informationen"
-									subtitle="Informationen über diese Spezialisierung."
+									title={t("common:Information_other")}
+									subtitle={t("Information_Description")}
 								></Form.SidebarSectionTitle>
 								<div className="flex flex-col gap-4">
-									<LabeledField label="Titel" error={errors.title?.message}>
+									<LabeledField
+										label={t("common:Title")}
+										error={errors.title?.message}
+									>
 										<input
 											className="textfield"
 											type={"text"}
@@ -129,7 +135,10 @@ export function SpecializationEditor({
 										/>
 									</LabeledField>
 
-									<LabeledField label="Slug" error={errors.slug?.message}>
+									<LabeledField
+										label={t("common:Slug")}
+										error={errors.slug?.message}
+									>
 										<InputWithButton
 											input={
 												<input
@@ -144,18 +153,17 @@ export function SpecializationEditor({
 													className="btn-stroked"
 													onClick={slugifyField}
 												>
-													Generieren
+													{t("common:Generate")}
 												</button>
 											}
 										/>
 										<FieldHint>
-											Der <strong>slug</strong> wird in der URL angezeigt.
-											Muss einzigartig sein.
+											<Trans namespace="common" i18nKey="Slug_Description" />
 										</FieldHint>
 									</LabeledField>
 
 									<LabeledField
-										label="Untertitel"
+										label={t("common:Subtitle")}
 										error={errors.subtitle?.message}
 									>
 										<textarea
@@ -163,13 +171,11 @@ export function SpecializationEditor({
 											{...register("subtitle")}
 											rows={16}
 										/>
-										<FieldHint>
-											Beschreibung dieser Spezialisierung in 2-3 Sätzen.
-										</FieldHint>
+										<FieldHint>{t("Subtitle_Description")}</FieldHint>
 									</LabeledField>
 								</div>
 								<GroupAccessEditor
-									subtitle="Gruppen, die auf diese Spezialisierung zugreifen können"
+									subtitle={t("Group_Access_Description")}
 									isNew={isNew}
 								/>
 							</Form.SidebarSection>
@@ -178,8 +184,8 @@ export function SpecializationEditor({
 				>
 					<section>
 						<SectionHeader
-							title="Bild (Banner)"
-							subtitle="Bild, das als Banner am Seitenbeginn angezeigt wird."
+							title={t("common:Banner Image")}
+							subtitle={t("common:Banner Image Description")}
 						/>
 
 						<Upload
@@ -196,8 +202,8 @@ export function SpecializationEditor({
 
 					<section className="w-fit">
 						<SectionHeader
-							title="Bild (Karte)"
-							subtitle="Bild das auf Karten angezeigt wird."
+							title={t("Card_Image_Title")}
+							subtitle={t("Card_Image_Description")}
 						/>
 
 						<Upload
@@ -218,7 +224,7 @@ export function SpecializationEditor({
 }
 
 export const getServerSideProps = withTranslations(
-	["common", "feature-teaching"],
+	["common", "feature-teaching", "pages-specialization-management"],
 	withAuth<CreateSpecializationProps>(async (ctx, user) => {
 		const subjectId = ctx.params?.subjectId;
 

@@ -5,6 +5,12 @@ import {
 	getAuthorMetric_AverageCourseCompletionRate
 } from "@self-learning/database/server";
 import { CourseContent, extractLessonIds } from "@self-learning/types";
+import {
+	getDailyLearningTime,
+	getLearningStreak,
+	getHourlyQuizResults,
+	getDailyLearningTimeByCourse
+} from "@self-learning/analysis/server";
 
 const prisma = createPrismaClient();
 const prefix = "analytics-test-";
@@ -231,7 +237,7 @@ async function main() {
 	);
 
 	const activityUser = `${prefix}student-activity`;
-	const activityUserRecord = await createUser({ username: activityUser });
+	await createUser({ username: activityUser });
 	await enroll(activityUser, primary, 1);
 	await enroll(activityUser, differentSubject, 1);
 
@@ -267,44 +273,15 @@ async function main() {
 		end: activityDate(0, 13, 10)
 	});
 
-	const quizAttempt = await prisma.quizAttempt.create({
-		data: {
+	await prisma.eventLog.createMany({
+		data: [true, true, true, false].map((solved, index) => ({
 			username: activityUser,
-			lessonId: differentSubjectLessonId,
-			state: "COMPLETED"
-		}
-	});
-	await prisma.quizAnswer.createMany({
-		data: [
-			{
-				quizAttemptId: quizAttempt.attemptId,
-				questionId: "analytics-question-1",
-				answer: { selected: 1 },
-				isCorrect: true,
-				createdAt: activityDate(0, 13, 5)
-			},
-			{
-				quizAttemptId: quizAttempt.attemptId,
-				questionId: "analytics-question-2",
-				answer: { selected: 1 },
-				isCorrect: true,
-				createdAt: activityDate(0, 13, 6)
-			},
-			{
-				quizAttemptId: quizAttempt.attemptId,
-				questionId: "analytics-question-3",
-				answer: { selected: 1 },
-				isCorrect: true,
-				createdAt: activityDate(0, 13, 7)
-			},
-			{
-				quizAttemptId: quizAttempt.attemptId,
-				questionId: "analytics-question-4",
-				answer: { selected: 1 },
-				isCorrect: false,
-				createdAt: activityDate(0, 13, 8)
-			}
-		]
+			courseId: primary.courseId,
+			resourceId: primaryLessonId,
+			type: "LESSON_QUIZ_SUBMISSION",
+			createdAt: activityDate(0, 13, 5 + index),
+			payload: { solved, questionId: `analytics-question-${index + 1}` }
+		}))
 	});
 
 	const teacher = `${prefix}teacher`;
@@ -380,31 +357,10 @@ async function main() {
 	console.table(await getAuthorMetric_AverageCourseCompletionRate(teacherUser.id));
 
 	console.log("\nActivity analytics generated for analytics-test-student-activity:");
-	console.log(
-		await prisma.studentMetric_LearningTime.findUnique({
-			where: { userId: activityUserRecord.id }
-		})
-	);
-	console.table(
-		await prisma.studentMetric_LearningTimeByCourse.findMany({
-			where: { userId: activityUserRecord.id }
-		})
-	);
-	console.table(
-		await prisma.studentMetric_DailyLearningTime.findMany({
-			where: { userId: activityUserRecord.id }
-		})
-	);
-	console.log(
-		await prisma.studentMetric_LearningStreak.findUnique({
-			where: { userId: activityUserRecord.id }
-		})
-	);
-	console.table(
-		await prisma.studentMetric_AverageQuizAnswers.findMany({
-			where: { userId: activityUserRecord.id }
-		})
-	);
+	console.table(await getDailyLearningTimeByCourse(activityUser, prisma));
+	console.table(await getDailyLearningTime(activityUser, prisma));
+	console.log(await getLearningStreak(activityUser, prisma));
+	console.table(await getHourlyQuizResults(activityUser, prisma));
 
 	console.log(
 		"Log in through Demo-Account using any username printed above; no password is required."

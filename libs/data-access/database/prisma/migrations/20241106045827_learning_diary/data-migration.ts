@@ -1,5 +1,4 @@
 import { createPrismaClient } from "../../../src/lib/prisma-client";
-import { PrismaClient } from "../../../src/generated/prisma/client";
 
 const prisma = createPrismaClient();
 
@@ -364,14 +363,14 @@ async function main() {
 					});
 				}
 			}
-			const repositories = await tx.skillRepository.findMany({
+			const repositories = await tx.skill_repositories.findMany({
 				include: {
 					// @ts-expect-error User was renamed to owner
 					User: true
 				}
 			});
 			for (const repository of repositories) {
-				await tx.skillRepository.update({
+				await tx.skill_repositories.update({
 					where: { id: repository.id },
 					data: {
 						// @ts-expect-error User was renamed to owner

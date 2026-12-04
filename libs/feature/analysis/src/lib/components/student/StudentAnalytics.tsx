@@ -3,6 +3,7 @@ import { GeneralHeatmap } from "./GeneralHeatmap";
 import { MyLearningPath } from "./MyLearningPath";
 import { TimeAllocation } from "./TimeAllocation";
 import { Feedback } from "./Feedback";
+import { LearningStatisticsNotice } from "./LearningStatisticsNotice";
 import { useTranslation } from "next-i18next";
 
 export function StudentAnalytics() {
@@ -20,20 +21,21 @@ export function StudentAnalytics() {
 			>
 				{t("pageTitle", { name })}
 			</h1>
+			<LearningStatisticsNotice />
 
 			{/* Grid layout for components (this remains unchanged) */}
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 				{/* Top-Left: Mein Lernpfad */}
 				<MyLearningPath />
 
-				{/* Top-Right: Personalisierte Empfehlungen */}
-				<Feedback />
+				{/* Top-Right: Zeitliche Verteilung */}
+				<TimeAllocation />
 
 				{/* Bottom-Left: Studien-Heatmaps */}
 				<GeneralHeatmap />
 
-				{/* Bottom-Right: Zeitliche Verteilung */}
-				<TimeAllocation />
+				{/* Bottom-Right: Personalisierte Empfehlungen */}
+				<Feedback />
 			</div>
 		</div>
 	);

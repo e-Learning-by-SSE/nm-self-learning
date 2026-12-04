@@ -4,11 +4,24 @@ import { useEnrollments } from "@self-learning/enrollment";
 import LearningAnalyticsPage from "../pages/learning-analytics";
 import userEvent from "@testing-library/user-event";
 
+let mockRouterQuery: Record<string, string> = {};
+const mockRouterReplace = jest.fn().mockResolvedValue(true);
+
 jest.mock("next-auth/react", () => ({
 	useSession: jest.fn()
 }));
 
+jest.mock("next/router", () => ({
+	useRouter: () => ({
+		query: mockRouterQuery,
+		pathname: "/learning-analytics",
+		isReady: true,
+		replace: mockRouterReplace
+	})
+}));
+
 jest.mock("@self-learning/analysis", () => ({
+	LearningStatisticsNotice: () => <div>Statistics notice</div>,
 	StudentAnalytics: () => <div>Student analytics</div>,
 	CreatorAnalytics: () => <div>Creator analytics</div>
 }));
@@ -56,6 +69,8 @@ function mockUser(role: "USER" | "ADMIN", isAuthor: boolean) {
 describe("LearningAnalyticsPage", () => {
 	beforeEach(() => {
 		mockUseEnrollments.mockReturnValue([]);
+		mockRouterQuery = {};
+		mockRouterReplace.mockClear();
 	});
 
 	it("shows student analytics to students which are enrolled in at least one lesson", () => {
@@ -114,7 +129,7 @@ describe("LearningAnalyticsPage", () => {
 		]);
 
 		// Exercise 1
-		render(<LearningAnalyticsPage />);
+		const { rerender } = render(<LearningAnalyticsPage />);
 
 		// Verify 1
 		expect(screen.getByText("Creator analytics")).toBeTruthy();
@@ -122,8 +137,24 @@ describe("LearningAnalyticsPage", () => {
 
 		// Exercise 2
 		await user.click(screen.getByRole("tab", { name: "My Learning Analytics" }));
+		expect(mockRouterReplace).toHaveBeenCalledWith(
+			{ pathname: "/learning-analytics", query: { analyticsTab: "student" } },
+			undefined,
+			{ shallow: true, scroll: false }
+		);
+		// Simulate the router rendering the page with the updated query.
+		mockRouterQuery = { analyticsTab: "student" };
+		rerender(<LearningAnalyticsPage />);
 
 		// Verify 2
+		expect(screen.getByText("Student analytics")).toBeTruthy();
+
+		// Returning to the analytics URL restores its selected tab.
+		mockRouterQuery = { analyticsTab: "creator" };
+		rerender(<LearningAnalyticsPage />);
+		expect(screen.getByText("Creator analytics")).toBeTruthy();
+		mockRouterQuery = { analyticsTab: "student" };
+		rerender(<LearningAnalyticsPage />);
 		expect(screen.getByText("Student analytics")).toBeTruthy();
 	});
 });
