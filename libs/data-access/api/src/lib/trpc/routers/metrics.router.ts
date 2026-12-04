@@ -7,18 +7,18 @@ import {
 	getCourseLearningTimes,
 	getCourseLessonAnalytics,
 	getCourseQuizResults,
-	getLearningActivity
+	getLearningActivity,
+	getDailyLearningTime,
+	getHourlyLearningTime,
+	getDailyLearningTimeByCourse,
+	getLearningStreak,
+	getHourlyQuizResults
 } from "@self-learning/analysis/server";
 import {
 	getStudentMetric_LearningTime,
-	getStudentMetric_DailyLearningTime,
-	getStudentMetric_HourlyLearningTime,
 	getStudentMetric_LearningTimeByCourse,
-	getStudentMetric_DailyLearningTimeByCourse,
 	getStudentMetric_CoursesCompletedBySubject,
-	getStudentMetric_LearningStreak,
 	getStudentMetric_AverageQuizAnswers,
-	getStudentMetric_HourlyAverageQuizAnswers,
 	getAuthorMetric_AverageCourseCompletionRate,
 	getAuthorCourseLessonActivity,
 	getSubjects
@@ -64,19 +64,25 @@ export const MetricsRouter = t.router({
 	),
 	getCurrentLecturePeriod: authProcedure.query(() => getCurrentLecturePeriod()),
 	getStudentMetric_LearningTime: metricsQuery(getStudentMetric_LearningTime),
-	getStudentMetric_DailyLearningTime: metricsQuery(getStudentMetric_DailyLearningTime),
-	getStudentMetric_HourlyLearningTime: metricsQuery(getStudentMetric_HourlyLearningTime),
+	getStudentMetric_DailyLearningTime: authProcedure.query(({ ctx }) =>
+		getDailyLearningTime(ctx.user.name)
+	),
+	getStudentMetric_HourlyLearningTime: authProcedure.query(({ ctx }) =>
+		getHourlyLearningTime(ctx.user.name)
+	),
 	getStudentMetric_LearningTimeByCourse: metricsQuery(getStudentMetric_LearningTimeByCourse),
-	getStudentMetric_DailyLearningTimeByCourse: metricsQuery(
-		getStudentMetric_DailyLearningTimeByCourse
+	getStudentMetric_DailyLearningTimeByCourse: authProcedure.query(({ ctx }) =>
+		getDailyLearningTimeByCourse(ctx.user.name)
 	),
 	getStudentMetric_CoursesCompletedBySubject: metricsQuery(
 		getStudentMetric_CoursesCompletedBySubject
 	),
-	getStudentMetric_LearningStreak: metricsQuery(getStudentMetric_LearningStreak),
+	getStudentMetric_LearningStreak: authProcedure.query(({ ctx }) =>
+		getLearningStreak(ctx.user.name)
+	),
 	getStudentMetric_AverageQuizAnswers: metricsQuery(getStudentMetric_AverageQuizAnswers),
-	getStudentMetric_HourlyAverageQuizAnswers: metricsQuery(
-		getStudentMetric_HourlyAverageQuizAnswers
+	getStudentMetric_HourlyAverageQuizAnswers: authProcedure.query(({ ctx }) =>
+		getHourlyQuizResults(ctx.user.name)
 	),
 
 	getAuthorMetric_AverageCourseCompletionRate: authProcedure.query(async ({ ctx }) =>
