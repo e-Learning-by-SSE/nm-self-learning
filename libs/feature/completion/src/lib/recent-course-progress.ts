@@ -9,16 +9,32 @@ export async function getRecentCourseProgress(username: string) {
 		select: { course: { select: { courseId: true, title: true, slug: true } } }
 	});
 
-	return Promise.all(
-		enrollments.map(async ({ course }) => {
-			const { courseCompletion } = await getCourseCompletionOfStudent(course.slug, username);
-			const { lessonCount, completedLessonCount } = courseCompletion;
-			return {
-				...course,
-				lessonCount,
-				completedLessonCount,
-				progress: lessonCount > 0 ? courseCompletion.completionPercentage : 0
-			};
-		})
-	);
+	// Avoid firing an unbounded number of concurrent DB + course-data requests.
+	const CONCURRENCY = 5;
+	const results: Array<{
+		courseId: string;
+		title: string;
+		slug: string;
+		lessonCount: number;
+		completedLessonCount: number;
+		progress: number;
+	}> = [];
+	for (let i = 0; i < enrollments.length; i += CONCURRENCY) {
+		const chunk = enrollments.slice(i, i + CONCURRENCY);
+		results.push(
+			...(await Promise.all(
+				chunk.map(async ({ course }) => {
+					const { courseCompletion } = await getCourseCompletionOfStudent(course.slug, username);
+					const { lessonCount, completedLessonCount } = courseCompletion;
+					return {
+						...course,
+						lessonCount,
+						completedLessonCount,
+						progress: lessonCount > 0 ? courseCompletion.completionPercentage : 0
+					};
+				})
+			))
+		);
+	}
+	return results;
 }
