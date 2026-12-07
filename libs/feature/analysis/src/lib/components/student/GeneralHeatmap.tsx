@@ -52,7 +52,7 @@ export function GeneralHeatmap({ courseId }: { courseId?: string }) {
 	const activity = trpc.metrics.getLearningActivity.useQuery(input, {
 		enabled: metric === "activity"
 	});
-	const activityIntervals = activity.data as ActivityInterval[] | undefined;
+	const activityIntervals = activity.data;
 	const quiz = trpc.metrics.getQuizActivity.useQuery(input, { enabled: metric === "quiz" });
 	const { isLoading, isError } = metric === "activity" ? activity : quiz;
 	const distributions = useMemo(() => {
