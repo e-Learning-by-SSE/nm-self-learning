@@ -2,6 +2,7 @@ import type { GetServerSideProps } from "next";
 import { createInstance } from "i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { Trans, getPrivacyNoticeTarget } from "@self-learning/ui/common";
+import type { ReactNode } from "react";
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => {
 	const language = locale ?? "de";
@@ -24,25 +25,19 @@ export const getServerSideProps: GetServerSideProps = async ({ locale }) => {
 	return { props: { ...translations, systemMessage: process.env.SITE_SYSTEM_MSG ?? "" } };
 };
 
-export default function PrivacyNotice() {
-	const TranslationLink = ({
-		href,
-		children
-	}: {
-		href?: string;
-		children?: React.ReactNode;
-	}) => {
-		const safeHref =
-			typeof href === "string" && /^(https?:|mailto:|\/)/.test(href) ? href : undefined;
-		return safeHref ? (
-			<a href={safeHref} className="text-c-primary underline hover:text-c-primary-strong">
-				{children}
-			</a>
-		) : (
-			<>{children}</>
-		);
-	};
+function TranslationLink({ href, children }: { href?: string; children?: ReactNode }) {
+	const safeHref =
+		typeof href === "string" && /^(https?:|mailto:|\/)/.test(href) ? href : undefined;
+	return safeHref ? (
+		<a href={safeHref} className="text-c-primary underline hover:text-c-primary-strong">
+			{children}
+		</a>
+	) : (
+		<>{children}</>
+	);
+}
 
+export default function PrivacyNotice() {
 	return (
 		<article className="mx-auto w-full max-w-(--breakpoint-2xl) px-6 py-10 text-c-text">
 			<Trans
