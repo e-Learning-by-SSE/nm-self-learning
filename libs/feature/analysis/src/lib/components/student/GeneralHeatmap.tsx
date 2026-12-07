@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { trpc } from "@self-learning/api-client";
 import { useTranslation } from "next-i18next";
-import type { ActivityInterval } from "../../server-side-metrics/learning-activity";
 
 export function calculateActivityTimeDistributions(intervals: { start: Date; end: Date }[]) {
 	const periods = Array<number>(5).fill(0);
