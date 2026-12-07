@@ -8,7 +8,8 @@ export function Trans({
 	i18nKey,
 	components,
 	count,
-	values
+	values,
+	normalizeLinkTags = false
 }: {
 	namespace: string;
 	i18nKey: string;
@@ -16,12 +17,24 @@ export function Trans({
 	count?: number;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	values?: Record<string, any>;
+	/** Normalize <link> to <translationLink>; supply that component in the components map. */
+	normalizeLinkTags?: boolean;
 }) {
 	const { t } = useTranslation(namespace);
+	const translate = normalizeLinkTags
+		? new Proxy(t, {
+				apply(target, thisArg, args) {
+					const result = Reflect.apply(target, thisArg, args);
+					return typeof result === "string"
+						? result.replace(/<(\/?)link(?=[\s>])/g, "<$1translationLink")
+						: result;
+				}
+			})
+		: t;
 
 	return (
 		<Translation
-			t={t}
+			t={translate}
 			i18nKey={i18nKey}
 			count={count}
 			values={values}
