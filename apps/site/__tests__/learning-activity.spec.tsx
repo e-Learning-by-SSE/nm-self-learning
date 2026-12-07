@@ -44,7 +44,11 @@ describe("learning activity distributions", () => {
 	});
 	it("groups local dates into day periods, weekdays and months and shows relative shares", () => {
 		mockQuery.mockReturnValue({
-			data: [new Date(2024, 0, 1, 10), new Date(2024, 1, 6, 10), new Date(2024, 0, 1, 11)]
+			data: [
+				{ start: new Date(2024, 0, 1, 10), end: new Date(2024, 0, 1, 10, 0, 1) },
+				{ start: new Date(2024, 1, 6, 10), end: new Date(2024, 1, 6, 10, 0, 1) },
+				{ start: new Date(2024, 0, 1, 11), end: new Date(2024, 0, 1, 11, 0, 1) }
+			]
 		});
 		render(<GeneralHeatmap />);
 		const day = screen.getByRole("region", { name: "Activity_Distribution_Day" });
@@ -58,9 +62,10 @@ describe("learning activity distributions", () => {
 	});
 	it("places the boundaries of each day period in the correct field", () => {
 		mockQuery.mockReturnValue({
-			data: [0, 5, 6, 11, 12, 14, 15, 17, 18, 21, 22, 23].map(
-				hour => new Date(2024, 0, 1, hour)
-			)
+			data: [0, 5, 6, 11, 12, 14, 15, 17, 18, 21, 22, 23].map(hour => ({
+				start: new Date(2024, 0, 1, hour),
+				end: new Date(2024, 0, 1, hour, 0, 1)
+			}))
 		});
 		render(<GeneralHeatmap />);
 		const day = screen.getByRole("region", { name: "Activity_Distribution_Day" });
@@ -74,7 +79,9 @@ describe("learning activity distributions", () => {
 		}
 	});
 	it("requests activity for the selected course and shows a course-specific heading", () => {
-		mockQuery.mockReturnValue({ data: [new Date(2024, 0, 1, 10)] });
+		mockQuery.mockReturnValue({
+			data: [{ start: new Date(2024, 0, 1, 10), end: new Date(2024, 0, 1, 10, 0, 1) }]
+		});
 		render(<GeneralHeatmap courseId="course-a" />);
 		expect(mockQuery).toHaveBeenLastCalledWith({ courseId: "course-a" });
 		expect(screen.getByText("Course_Activity_Distribution_Title")).toBeTruthy();
