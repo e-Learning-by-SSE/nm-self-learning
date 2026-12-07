@@ -25,6 +25,24 @@ export const getServerSideProps: GetServerSideProps = async ({ locale }) => {
 };
 
 export default function PrivacyNotice() {
+	const TranslationLink = ({
+		href,
+		children
+	}: {
+		href?: string;
+		children?: React.ReactNode;
+	}) => {
+		const safeHref =
+			typeof href === "string" && /^(https?:|mailto:|\/)/.test(href) ? href : undefined;
+		return safeHref ? (
+			<a href={safeHref} className="text-c-primary underline hover:text-c-primary-strong">
+				{children}
+			</a>
+		) : (
+			<>{children}</>
+		);
+	};
+
 	return (
 		<article className="mx-auto w-full max-w-(--breakpoint-2xl) px-6 py-10 text-c-text">
 			<Trans
@@ -37,9 +55,7 @@ export default function PrivacyNotice() {
 					h3: <h3 className="mt-6 mb-3 text-l font-semibold" />,
 					p: <p className="my-4" />,
 					ol: <ol className="list-decimal list-inside space-y-2 ml-6" />,
-					translationLink: (
-						<a className="text-c-primary underline hover:text-c-primary-strong" />
-					)
+					translationLink: <TranslationLink />
 				}}
 			/>
 		</article>
