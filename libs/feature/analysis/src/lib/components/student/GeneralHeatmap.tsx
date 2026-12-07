@@ -1,6 +1,49 @@
 import { useMemo, useState } from "react";
 import { trpc } from "@self-learning/api-client";
 import { useTranslation } from "next-i18next";
+import type { ActivityInterval } from "../../server-side-metrics/learning-activity";
+
+export function calculateActivityTimeDistributions(intervals: { start: Date; end: Date }[]) {
+	const periods = Array<number>(5).fill(0);
+	const weekdays = Array<number>(7).fill(0);
+	const months = Array<number>(12).fill(0);
+	for (const interval of intervals) {
+		let cursor = new Date(interval.start).getTime();
+		const end = new Date(interval.end).getTime();
+		if (!Number.isFinite(cursor) || !Number.isFinite(end) || end <= cursor) continue;
+
+		while (cursor < end) {
+			const date = new Date(cursor);
+			const hour = date.getHours();
+			const period =
+				hour < 6 || hour >= 22 ? 0 : hour < 12 ? 1 : hour < 15 ? 2 : hour < 18 ? 3 : 4;
+			const weekday = (date.getDay() + 6) % 7;
+			const month = date.getMonth();
+			const nextBoundaryHour =
+				hour < 6
+					? 6
+					: hour < 12
+						? 12
+						: hour < 15
+							? 15
+							: hour < 18
+								? 18
+								: hour < 22
+									? 22
+									: 24;
+			const nextBoundary = new Date(date);
+			nextBoundary.setHours(nextBoundaryHour, 0, 0, 0);
+			const segmentEnd = Math.min(end, nextBoundary.getTime());
+			const seconds = (segmentEnd - cursor) / 1000;
+			periods[period] += seconds;
+			weekdays[weekday] += seconds;
+			months[month] += seconds;
+			cursor = segmentEnd;
+		}
+	}
+
+	return { periods, weekdays, months };
+}
 
 export function GeneralHeatmap({ courseId }: { courseId?: string }) {
 	const { t, i18n } = useTranslation("student-analytics");
@@ -9,9 +52,21 @@ export function GeneralHeatmap({ courseId }: { courseId?: string }) {
 	const activity = trpc.metrics.getLearningActivity.useQuery(input, {
 		enabled: metric === "activity"
 	});
+	const activityIntervals = activity.data as ActivityInterval[] | undefined;
 	const quiz = trpc.metrics.getQuizActivity.useQuery(input, { enabled: metric === "quiz" });
 	const { isLoading, isError } = metric === "activity" ? activity : quiz;
 	const distributions = useMemo(() => {
+		if (metric === "activity") {
+			return {
+				...calculateActivityTimeDistributions(activityIntervals ?? []),
+				counts: {
+					periods: Array<number>(5).fill(0),
+					weekdays: Array<number>(7).fill(0),
+					months: Array<number>(12).fill(0)
+				}
+			};
+		}
+
 		const periods = Array<number>(5).fill(0);
 		const weekdays = Array<number>(7).fill(0);
 		const months = Array<number>(12).fill(0);
@@ -20,15 +75,8 @@ export function GeneralHeatmap({ courseId }: { courseId?: string }) {
 			weekdays: Array<number>(7).fill(0),
 			months: Array<number>(12).fill(0)
 		};
-		const events =
-			metric === "activity"
-				? (activity.data ?? []).map(timestamp => ({ timestamp, solved: true }))
-				: (quiz.data ?? []).map(({ createdAt, solved }) => ({
-						timestamp: createdAt,
-						solved
-					}));
-		for (const { timestamp, solved } of events) {
-			const date = new Date(timestamp);
+		for (const { createdAt, solved } of quiz.data ?? []) {
+			const date = new Date(createdAt);
 			if (Number.isNaN(date.getTime())) continue;
 			const hour = date.getHours();
 			const period =
@@ -45,9 +93,12 @@ export function GeneralHeatmap({ courseId }: { courseId?: string }) {
 			}
 		}
 		return { periods, weekdays, months, counts };
-	}, [activity.data, quiz.data, metric]);
+	}, [activityIntervals, quiz.data, metric]);
 
-	const total = distributions.counts.periods.reduce((sum, count) => sum + count, 0);
+	const total = (metric === "quiz" ? distributions.counts.periods : distributions.periods).reduce(
+		(sum, value) => sum + value,
+		0
+	);
 	const locale = i18n.language;
 	const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
 	const monthFormat = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });

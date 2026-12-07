@@ -1,73 +1,102 @@
 import { database } from "@self-learning/database/server";
 
-const SESSION_GAP_MS = 30 * 60 * 1000;
+const SESSION_GAP_MS = 60 * 60 * 1000;
 
 type ActivityEvent = {
+	type?: string;
 	courseId: string | null;
 	resourceId: string | null;
 	createdAt: Date;
 	payload: unknown;
 };
 
-/** Use the first event of each attempt, and group older events into sessions. */
-export function getActivityTimestamps(events: ActivityEvent[]): Date[] {
-	const attempts = new Map<string, Date>();
-	const groups = new Map<string, { identified: number[]; legacy: number[] }>();
-	for (const event of events) {
-		const time = event.createdAt.getTime();
-		if (!Number.isFinite(time)) continue;
-		const payload = event.payload;
-		const attemptId =
-			payload && typeof payload === "object" && !Array.isArray(payload)
-				? (payload as Record<string, unknown>)["lessonAttemptId"]
-				: null;
-		const groupKey = JSON.stringify([event.courseId, event.resourceId]);
-		const group = groups.get(groupKey) ?? { identified: [], legacy: [] };
-		if (typeof attemptId === "string" && attemptId.length > 0) {
-			const key = JSON.stringify([event.courseId, attemptId]);
-			const previous = attempts.get(key);
-			if (!previous || time < previous.getTime()) attempts.set(key, event.createdAt);
-			group.identified.push(time);
-		} else {
-			group.legacy.push(time);
-		}
-		groups.set(groupKey, group);
-	}
+export type ActivityInterval = {
+	courseId: string | null;
+	start: Date;
+	end: Date;
+};
 
-	const timestamps = [...attempts.values()];
-	for (const group of groups.values()) {
-		group.identified.sort((a, b) => a - b);
-		group.legacy.sort((a, b) => a - b);
-		let previousLegacy: number | undefined;
-		let identifiedIndex = 0;
-		for (const time of group.legacy) {
-			while (
-				identifiedIndex < group.identified.length &&
-				group.identified[identifiedIndex] < time - SESSION_GAP_MS
-			) {
-				identifiedIndex++;
-			}
-			const overlapsAttempt =
-				identifiedIndex < group.identified.length &&
-				group.identified[identifiedIndex] <= time + SESSION_GAP_MS;
-			if (
-				!overlapsAttempt &&
-				(previousLegacy === undefined || time - previousLegacy > SESSION_GAP_MS)
-			) {
-				timestamps.push(new Date(time));
-			}
-			previousLegacy = overlapsAttempt ? undefined : time;
-		}
-	}
-	return timestamps;
+function getActivityEvents(events: ActivityEvent[]): ActivityEvent[] {
+	return events
+		.filter(
+			event => Number.isFinite(event.createdAt.getTime()) && event.type?.startsWith("LESSON_")
+		)
+		.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
 }
 
-export async function getLearningActivity(username: string, courseId?: string) {
-	const events = await database.eventLog.findMany({
-		where: { username, ...(courseId ? { courseId } : {}), type: { startsWith: "LESSON_" } },
-		select: { courseId: true, resourceId: true, createdAt: true, payload: true }
+export function getActivityIntervals(
+	events: ActivityEvent[],
+	courseId?: string
+): ActivityInterval[] {
+	const activityEvents = getActivityEvents(events);
+	const timeline = [
+		...activityEvents.map(event => ({ kind: "activity" as const, event })),
+		...events
+			.filter(
+				event =>
+					Number.isFinite(event.createdAt.getTime()) &&
+					(event.type === "USER_LOGIN" ||
+						event.type === "USER_LOGOUT" ||
+						(Boolean(event.courseId) && !event.type?.startsWith("LESSON_")))
+			)
+			.map(event => ({ kind: "boundary" as const, event }))
+	].sort((a, b) => {
+		const difference = a.event.createdAt.getTime() - b.event.createdAt.getTime();
+		return difference || (a.kind === "activity" ? -1 : 1);
 	});
-	return getActivityTimestamps(events);
+
+	const intervals: ActivityInterval[] = [];
+	let previous: ActivityEvent | undefined;
+	const closeInterval = (end: Date) => {
+		if (!previous) return;
+		const startTime = previous.createdAt.getTime();
+		const endTime = Math.min(end.getTime(), startTime + SESSION_GAP_MS);
+		if (endTime > startTime && (!courseId || previous.courseId === courseId)) {
+			intervals.push({
+				courseId: previous.courseId,
+				start: previous.createdAt,
+				end: new Date(endTime)
+			});
+		}
+	};
+
+	for (const entry of timeline) {
+		if (entry.kind === "boundary") {
+			if (entry.event.type === "USER_LOGOUT") {
+				closeInterval(entry.event.createdAt);
+				previous = undefined;
+				continue;
+			}
+			if (
+				entry.event.type === "USER_LOGIN" ||
+				(previous?.courseId &&
+					entry.event.courseId &&
+					previous.courseId !== entry.event.courseId)
+			) {
+				closeInterval(entry.event.createdAt);
+				previous = undefined;
+			}
+			continue;
+		}
+		if (previous) closeInterval(entry.event.createdAt);
+		previous = entry.event;
+	}
+
+	return intervals;
+}
+
+export async function getLearningActivity(
+	username: string,
+	courseId?: string
+): Promise<ActivityInterval[]> {
+	const events = await database.eventLog.findMany({
+		where: {
+			username,
+			OR: [{ courseId: { not: null } }, { type: "USER_LOGIN" }, { type: "USER_LOGOUT" }]
+		},
+		select: { type: true, courseId: true, resourceId: true, createdAt: true, payload: true }
+	});
+	return getActivityIntervals(events, courseId);
 }
 
 export async function getQuizActivity(username: string, courseId?: string) {
