@@ -50,6 +50,7 @@ export function Footer() {
 						<Link
 							href={privacyTarget.href}
 							target={privacyTarget.external ? "_blank" : undefined}
+							rel={privacyTarget.external ? "noopener noreferrer" : undefined}
 							className="text-sm font-medium hover:text-c-primary"
 						>
 							{t("PRIVACY_NOTICE_Label")}
