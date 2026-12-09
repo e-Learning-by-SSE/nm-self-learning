@@ -5,6 +5,7 @@ import { ImageCard } from "@self-learning/ui/common";
 import { CenteredSection, ItemCardGrid } from "@self-learning/ui/layouts";
 import { MarkdownRemote as MDXRemote } from "@self-learning/markdown";
 import Image from "next/image";
+import { useTranslation } from "next-i18next";
 import Link from "next/link";
 import { withTranslations } from "@self-learning/api";
 
@@ -48,7 +49,6 @@ function getAuthor(slug: string | undefined) {
 		where: { slug },
 		select: {
 			slug: true,
-			displayName: true,
 			imgUrl: true,
 			teams: {
 				select: {
@@ -66,6 +66,7 @@ function getAuthor(slug: string | undefined) {
 			},
 			user: {
 				select: {
+					displayName: true,
 					memberships: {
 						select: {
 							role: true,
@@ -84,6 +85,7 @@ function getAuthor(slug: string | undefined) {
 }
 
 export default function AuthorPage({ author, aboutMeMarkdown }: AuthorPageProps) {
+	const { t } = useTranslation("common");
 	return (
 		<div className="min-h-screen">
 			<CenteredSection>
@@ -100,7 +102,7 @@ export default function AuthorPage({ author, aboutMeMarkdown }: AuthorPageProps)
 
 			<CenteredSection className="bg-white">
 				<div className="flex flex-col gap-8">
-					<h2 className="text-3xl">Kurse</h2>
+					<h2 className="text-3xl">{t("Course_other")}</h2>
 					<ItemCardGrid>
 						{author.courses.map(course => (
 							<Link href={`/courses/${course.slug}`} key={course.slug}>
@@ -136,7 +138,7 @@ export function AuthorHeader({ author }: { author: Author }) {
 				)}
 			</div>
 			<div className="flex flex-col place-items-center gap-16">
-				<h1 className="text-3xl sm:text-6xl">{author.displayName}</h1>
+				<h1 className="text-3xl sm:text-6xl">{author.user.displayName}</h1>
 				{author.teams.length > 0 && (
 					<div className="flex flex-wrap gap-4">
 						{author.teams.map(({ slug, name }) => (

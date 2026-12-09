@@ -15,6 +15,7 @@ import { TRPCClientError } from "@trpc/client";
 import Link from "next/link";
 import { Fragment, useMemo, useState } from "react";
 import { withTranslations } from "@self-learning/api";
+import { useTranslation } from "next-i18next";
 import {
 	AddAuthorDialog,
 	GroupChipList,
@@ -25,6 +26,8 @@ import {
 
 export default function AuthorsPage() {
 	useRequiredSession();
+	const { t: t_common } = useTranslation("common");
+	const { t } = useTranslation("pages-admin");
 
 	const [displayName, setDisplayName] = useState("");
 	const { data: users, isLoading } = trpc.author.getAllWithGroups.useQuery();
@@ -36,9 +39,7 @@ export default function AuthorsPage() {
 		if (!displayName || displayName.length === 0) return users;
 
 		const lowerCaseDisplayName = displayName.toLowerCase().trim();
-		return users.filter(user =>
-			user.author?.displayName.toLowerCase().includes(lowerCaseDisplayName)
-		);
+		return users.filter(user => user.displayName.toLowerCase().includes(lowerCaseDisplayName));
 	}, [displayName, users]);
 
 	function onEdit(username: string): void {
@@ -60,15 +61,15 @@ export default function AuthorsPage() {
 				});
 				showToast({
 					type: "success",
-					title: "Autor hinzugefügt",
+					title: t("Author_Added_Title"),
 					subtitle: data.user.displayName
 				});
 			} catch (error) {
 				if (error instanceof TRPCClientError) {
 					showToast({
 						type: "error",
-						title: "Fehler",
-						subtitle: "Autor konnte nicht hinzugefügt werden."
+						title: t_common("Error"),
+						subtitle: t("Author_Add_Error")
 					});
 				}
 			}
@@ -79,10 +80,10 @@ export default function AuthorsPage() {
 		<AdminGuard>
 			<CenteredSection>
 				<div className="mb-16 flex items-center justify-between gap-4">
-					<h1 className="text-5xl">Autoren</h1>
+					<h1 className="text-5xl">{t_common("Author_other")}</h1>
 					<button className="btn-primary" onClick={() => setCreateAuthorDialog(true)}>
 						<PlusIcon className="icon h-5" />
-						<span>Autor hinzufügen</span>
+						<span>{t("Add_Author")}</span>
 					</button>
 					{createAuthorDialog && (
 						<AddAuthorDialog isOpen={createAuthorDialog} onClose={onCreateAuthor} />
@@ -90,7 +91,7 @@ export default function AuthorsPage() {
 				</div>
 
 				<SearchField
-					placeholder="Suche nach Autor"
+					placeholder={t("Search_Author_Placeholder")}
 					onChange={e => setDisplayName(e.target.value)}
 				/>
 
@@ -105,8 +106,8 @@ export default function AuthorsPage() {
 						head={
 							<>
 								<TableHeaderColumn></TableHeaderColumn>
-								<TableHeaderColumn>Name</TableHeaderColumn>
-								<TableHeaderColumn>Mitgliedschaften</TableHeaderColumn>
+								<TableHeaderColumn>{t_common("Name")}</TableHeaderColumn>
+								<TableHeaderColumn>{t("Memberships")}</TableHeaderColumn>
 								<TableHeaderColumn></TableHeaderColumn>
 							</>
 						}
@@ -127,20 +128,22 @@ export default function AuthorsPage() {
 													className="text-sm font-medium hover:text-c-primary"
 													href={`/authors/${user.author.slug}`}
 												>
-													{user.author.displayName}
+													{user.displayName}
 												</Link>
 											</div>
 										</TableDataColumn>
 										<TableDataColumn>
 											<GroupChipList>
-												{user.memberships.map(({ role, expiresAt, group }) => (
-													<GroupMembershipChip
-														key={group.id}
-														group={group}
-														role={role}
-														expiresAt={expiresAt}
-													/>
-												))}
+												{user.memberships.map(
+													({ role, expiresAt, group }) => (
+														<GroupMembershipChip
+															key={group.id}
+															group={group}
+															role={role}
+															expiresAt={expiresAt}
+														/>
+													)
+												)}
 											</GroupChipList>
 										</TableDataColumn>
 										<TableDataColumn>
@@ -149,7 +152,7 @@ export default function AuthorsPage() {
 													className="btn-stroked"
 													onClick={() => onEdit(user.name)}
 												>
-													Bearbeiten
+													{t_common("edit")}
 												</button>
 											</div>
 										</TableDataColumn>
@@ -165,5 +168,5 @@ export default function AuthorsPage() {
 }
 
 export const getServerSideProps = withTranslations(
-	Array.from(new Set(["common", ...NS_TEACHING]))
+	Array.from(new Set(["common", "pages-admin", ...NS_TEACHING]))
 );

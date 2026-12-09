@@ -17,7 +17,6 @@ const adminUserInput: Prisma.UserCreateInput = {
 	student: { create: { username: "dumbledore" } },
 	author: {
 		create: {
-			displayName: "Albus Dumbledore",
 			slug: "albus-dumbledore",
 			imgUrl: "https://i.imgur.com/UWMVO8m.jpeg"
 		}

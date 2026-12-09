@@ -1,4 +1,3 @@
-"use client";
 import { CheckCircleIcon, TrophyIcon } from "@heroicons/react/24/solid";
 import { trpc } from "@self-learning/api-client";
 import { AchievementWithProgress } from "@self-learning/types";
@@ -35,7 +34,7 @@ export function AchievementCard({
 }: {
 	achievement: AchievementWithProgress;
 	showDescription?: boolean;
-	progressBar?: ReactElement<any> | null;
+	progressBar?: ReactElement<unknown> | null;
 	onRedeem?: (achievementId: string) => void;
 }) {
 	// Calculate progress percentage for the progress bar
@@ -72,11 +71,11 @@ export function AchievementCard({
 		<div className={`p-4 rounded-lg border ${cardClassName}`}>
 			<div className="flex items-start">
 				{isRedeemed ? (
-					<CheckCircleIcon className="w-6 h-6 text-green-500 mr-2 flex-shrink-0" />
+					<CheckCircleIcon className="w-6 h-6 text-green-500 mr-2 shrink-0" />
 				) : isEarnedNotRedeemed ? (
-					<TrophyIcon className="w-6 h-6 text-yellow-500 mr-2 flex-shrink-0" />
+					<TrophyIcon className="w-6 h-6 text-yellow-500 mr-2 shrink-0" />
 				) : (
-					<TrophyIcon className="w-6 h-6 text-gray-400 mr-2 flex-shrink-0" />
+					<TrophyIcon className="w-6 h-6 text-gray-400 mr-2 shrink-0" />
 				)}
 				<div className="flex-1">
 					<h4 className="font-semibold">{achievement.title}</h4>
@@ -109,8 +108,7 @@ export function AchievementList({
 	onRedeem
 }: {
 	achievements:
-		| IdSet<AchievementWithProgress>
-		| AchievementWithProgress[] /* for sorted arrays */;
+		IdSet<AchievementWithProgress> | AchievementWithProgress[] /* for sorted arrays */;
 	onRedeem?: (achievementId: string) => void;
 }) {
 	// Support both IdSet and array input using a union
@@ -152,7 +150,7 @@ export function useAchievementRedemption() {
 				title: "Errungenschaft eingelöst!",
 				subtitle: "Glückwunsch zu deiner Errungenschaft!"
 			});
-		} catch (error) {
+		} catch {
 			showToast({
 				type: "error",
 				title: "Fehler",

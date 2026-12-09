@@ -12,13 +12,14 @@ import { withAuth } from "@self-learning/util/auth/server";
 import { database } from "@self-learning/database/server";
 import { ResourceGuard, testResourceGuard } from "@self-learning/ui/layouts";
 import { AccessLevel } from "@self-learning/database";
+import { useTranslation } from "next-i18next";
 
 type EditSubjectProps = {
 	subject: Subject;
 };
 
 export const getServerSideProps = withTranslations(
-	["common", "feature-teaching"],
+	["common", "feature-teaching", "pages-subject-management"],
 	withAuth<EditSubjectProps>(async (ctx, user) => {
 		const subjectId = ctx.params?.subjectId;
 
@@ -67,6 +68,7 @@ export const getServerSideProps = withTranslations(
 );
 
 export default function SubjectEditPage({ subject }: EditSubjectProps) {
+	const { t } = useTranslation("pages-subject-management");
 	const { mutateAsync: updateSubject } = trpc.subject.update.useMutation();
 
 	async function onSubmit(subjectFromForm: Subject) {
@@ -74,8 +76,8 @@ export default function SubjectEditPage({ subject }: EditSubjectProps) {
 			const res = await updateSubject(subjectFromForm);
 			showToast({
 				type: "success",
-				title: "Fachgebiet aktualisiert",
-				subtitle: `Das Fachgebiet "${res.title}" wurde aktualisiert.`
+				title: t("Updated_Title"),
+				subtitle: t("Updated_Message", { title: res.title })
 			});
 		} catch (error) {
 			console.error("Error updating subject", error);

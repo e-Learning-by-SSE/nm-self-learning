@@ -37,7 +37,6 @@ export type AuthorSumAggregateOutputType = {
 export type AuthorMinAggregateOutputType = {
   id: number | null
   username: string | null
-  displayName: string | null
   slug: string | null
   imgUrl: string | null
 }
@@ -45,7 +44,6 @@ export type AuthorMinAggregateOutputType = {
 export type AuthorMaxAggregateOutputType = {
   id: number | null
   username: string | null
-  displayName: string | null
   slug: string | null
   imgUrl: string | null
 }
@@ -53,7 +51,6 @@ export type AuthorMaxAggregateOutputType = {
 export type AuthorCountAggregateOutputType = {
   id: number
   username: number
-  displayName: number
   slug: number
   imgUrl: number
   _all: number
@@ -71,7 +68,6 @@ export type AuthorSumAggregateInputType = {
 export type AuthorMinAggregateInputType = {
   id?: true
   username?: true
-  displayName?: true
   slug?: true
   imgUrl?: true
 }
@@ -79,7 +75,6 @@ export type AuthorMinAggregateInputType = {
 export type AuthorMaxAggregateInputType = {
   id?: true
   username?: true
-  displayName?: true
   slug?: true
   imgUrl?: true
 }
@@ -87,7 +82,6 @@ export type AuthorMaxAggregateInputType = {
 export type AuthorCountAggregateInputType = {
   id?: true
   username?: true
-  displayName?: true
   slug?: true
   imgUrl?: true
   _all?: true
@@ -182,7 +176,6 @@ export type AuthorGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 export type AuthorGroupByOutputType = {
   id: number
   username: string
-  displayName: string
   slug: string
   imgUrl: string | null
   _count: AuthorCountAggregateOutputType | null
@@ -213,7 +206,6 @@ export type AuthorWhereInput = {
   NOT?: Prisma.AuthorWhereInput | Prisma.AuthorWhereInput[]
   id?: Prisma.IntFilter<"Author"> | number
   username?: Prisma.StringFilter<"Author"> | string
-  displayName?: Prisma.StringFilter<"Author"> | string
   slug?: Prisma.StringFilter<"Author"> | string
   imgUrl?: Prisma.StringNullableFilter<"Author"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -228,7 +220,6 @@ export type AuthorWhereInput = {
 export type AuthorOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   username?: Prisma.SortOrder
-  displayName?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   imgUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -247,7 +238,6 @@ export type AuthorWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.AuthorWhereInput | Prisma.AuthorWhereInput[]
   OR?: Prisma.AuthorWhereInput[]
   NOT?: Prisma.AuthorWhereInput | Prisma.AuthorWhereInput[]
-  displayName?: Prisma.StringFilter<"Author"> | string
   imgUrl?: Prisma.StringNullableFilter<"Author"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   specializationAdmin?: Prisma.SpecializationAdminListRelationFilter
@@ -261,7 +251,6 @@ export type AuthorWhereUniqueInput = Prisma.AtLeast<{
 export type AuthorOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   username?: Prisma.SortOrder
-  displayName?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   imgUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AuthorCountOrderByAggregateInput
@@ -277,13 +266,11 @@ export type AuthorScalarWhereWithAggregatesInput = {
   NOT?: Prisma.AuthorScalarWhereWithAggregatesInput | Prisma.AuthorScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Author"> | number
   username?: Prisma.StringWithAggregatesFilter<"Author"> | string
-  displayName?: Prisma.StringWithAggregatesFilter<"Author"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Author"> | string
   imgUrl?: Prisma.StringNullableWithAggregatesFilter<"Author"> | string | null
 }
 
 export type AuthorCreateInput = {
-  displayName: string
   slug: string
   imgUrl?: string | null
   user: Prisma.UserCreateNestedOneWithoutAuthorInput
@@ -298,7 +285,6 @@ export type AuthorCreateInput = {
 export type AuthorUncheckedCreateInput = {
   id?: number
   username: string
-  displayName: string
   slug: string
   imgUrl?: string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedCreateNestedManyWithoutAuthorInput
@@ -310,7 +296,6 @@ export type AuthorUncheckedCreateInput = {
 }
 
 export type AuthorUpdateInput = {
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutAuthorNestedInput
@@ -325,7 +310,6 @@ export type AuthorUpdateInput = {
 export type AuthorUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   username?: Prisma.StringFieldUpdateOperationsInput | string
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedUpdateManyWithoutAuthorNestedInput
@@ -339,13 +323,11 @@ export type AuthorUncheckedUpdateInput = {
 export type AuthorCreateManyInput = {
   id?: number
   username: string
-  displayName: string
   slug: string
   imgUrl?: string | null
 }
 
 export type AuthorUpdateManyMutationInput = {
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -353,7 +335,6 @@ export type AuthorUpdateManyMutationInput = {
 export type AuthorUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   username?: Prisma.StringFieldUpdateOperationsInput | string
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -366,7 +347,6 @@ export type AuthorScalarRelationFilter = {
 export type AuthorCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   username?: Prisma.SortOrder
-  displayName?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   imgUrl?: Prisma.SortOrder
 }
@@ -378,7 +358,6 @@ export type AuthorAvgOrderByAggregateInput = {
 export type AuthorMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   username?: Prisma.SortOrder
-  displayName?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   imgUrl?: Prisma.SortOrder
 }
@@ -386,7 +365,6 @@ export type AuthorMaxOrderByAggregateInput = {
 export type AuthorMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   username?: Prisma.SortOrder
-  displayName?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   imgUrl?: Prisma.SortOrder
 }
@@ -599,7 +577,6 @@ export type AuthorUncheckedUpdateOneWithoutUserNestedInput = {
 }
 
 export type AuthorCreateWithoutSkillsInput = {
-  displayName: string
   slug: string
   imgUrl?: string | null
   user: Prisma.UserCreateNestedOneWithoutAuthorInput
@@ -613,7 +590,6 @@ export type AuthorCreateWithoutSkillsInput = {
 export type AuthorUncheckedCreateWithoutSkillsInput = {
   id?: number
   username: string
-  displayName: string
   slug: string
   imgUrl?: string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedCreateNestedManyWithoutAuthorInput
@@ -640,7 +616,6 @@ export type AuthorUpdateToOneWithWhereWithoutSkillsInput = {
 }
 
 export type AuthorUpdateWithoutSkillsInput = {
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutAuthorNestedInput
@@ -654,7 +629,6 @@ export type AuthorUpdateWithoutSkillsInput = {
 export type AuthorUncheckedUpdateWithoutSkillsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   username?: Prisma.StringFieldUpdateOperationsInput | string
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedUpdateManyWithoutAuthorNestedInput
@@ -665,7 +639,6 @@ export type AuthorUncheckedUpdateWithoutSkillsInput = {
 }
 
 export type AuthorCreateWithoutSubjectAdminInput = {
-  displayName: string
   slug: string
   imgUrl?: string | null
   user: Prisma.UserCreateNestedOneWithoutAuthorInput
@@ -679,7 +652,6 @@ export type AuthorCreateWithoutSubjectAdminInput = {
 export type AuthorUncheckedCreateWithoutSubjectAdminInput = {
   id?: number
   username: string
-  displayName: string
   slug: string
   imgUrl?: string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedCreateNestedManyWithoutAuthorInput
@@ -706,7 +678,6 @@ export type AuthorUpdateToOneWithWhereWithoutSubjectAdminInput = {
 }
 
 export type AuthorUpdateWithoutSubjectAdminInput = {
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutAuthorNestedInput
@@ -720,7 +691,6 @@ export type AuthorUpdateWithoutSubjectAdminInput = {
 export type AuthorUncheckedUpdateWithoutSubjectAdminInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   username?: Prisma.StringFieldUpdateOperationsInput | string
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedUpdateManyWithoutAuthorNestedInput
@@ -731,7 +701,6 @@ export type AuthorUncheckedUpdateWithoutSubjectAdminInput = {
 }
 
 export type AuthorCreateWithoutSpecializationAdminInput = {
-  displayName: string
   slug: string
   imgUrl?: string | null
   user: Prisma.UserCreateNestedOneWithoutAuthorInput
@@ -745,7 +714,6 @@ export type AuthorCreateWithoutSpecializationAdminInput = {
 export type AuthorUncheckedCreateWithoutSpecializationAdminInput = {
   id?: number
   username: string
-  displayName: string
   slug: string
   imgUrl?: string | null
   subjectAdmin?: Prisma.SubjectAdminUncheckedCreateNestedManyWithoutAuthorInput
@@ -772,7 +740,6 @@ export type AuthorUpdateToOneWithWhereWithoutSpecializationAdminInput = {
 }
 
 export type AuthorUpdateWithoutSpecializationAdminInput = {
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutAuthorNestedInput
@@ -786,7 +753,6 @@ export type AuthorUpdateWithoutSpecializationAdminInput = {
 export type AuthorUncheckedUpdateWithoutSpecializationAdminInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   username?: Prisma.StringFieldUpdateOperationsInput | string
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subjectAdmin?: Prisma.SubjectAdminUncheckedUpdateManyWithoutAuthorNestedInput
@@ -797,7 +763,6 @@ export type AuthorUncheckedUpdateWithoutSpecializationAdminInput = {
 }
 
 export type AuthorCreateWithoutTeamsInput = {
-  displayName: string
   slug: string
   imgUrl?: string | null
   user: Prisma.UserCreateNestedOneWithoutAuthorInput
@@ -811,7 +776,6 @@ export type AuthorCreateWithoutTeamsInput = {
 export type AuthorUncheckedCreateWithoutTeamsInput = {
   id?: number
   username: string
-  displayName: string
   slug: string
   imgUrl?: string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedCreateNestedManyWithoutAuthorInput
@@ -848,13 +812,11 @@ export type AuthorScalarWhereInput = {
   NOT?: Prisma.AuthorScalarWhereInput | Prisma.AuthorScalarWhereInput[]
   id?: Prisma.IntFilter<"Author"> | number
   username?: Prisma.StringFilter<"Author"> | string
-  displayName?: Prisma.StringFilter<"Author"> | string
   slug?: Prisma.StringFilter<"Author"> | string
   imgUrl?: Prisma.StringNullableFilter<"Author"> | string | null
 }
 
 export type AuthorCreateWithoutCoursesInput = {
-  displayName: string
   slug: string
   imgUrl?: string | null
   user: Prisma.UserCreateNestedOneWithoutAuthorInput
@@ -868,7 +830,6 @@ export type AuthorCreateWithoutCoursesInput = {
 export type AuthorUncheckedCreateWithoutCoursesInput = {
   id?: number
   username: string
-  displayName: string
   slug: string
   imgUrl?: string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedCreateNestedManyWithoutAuthorInput
@@ -900,7 +861,6 @@ export type AuthorUpdateManyWithWhereWithoutCoursesInput = {
 }
 
 export type AuthorCreateWithoutLessonsInput = {
-  displayName: string
   slug: string
   imgUrl?: string | null
   user: Prisma.UserCreateNestedOneWithoutAuthorInput
@@ -914,7 +874,6 @@ export type AuthorCreateWithoutLessonsInput = {
 export type AuthorUncheckedCreateWithoutLessonsInput = {
   id?: number
   username: string
-  displayName: string
   slug: string
   imgUrl?: string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedCreateNestedManyWithoutAuthorInput
@@ -946,7 +905,6 @@ export type AuthorUpdateManyWithWhereWithoutLessonsInput = {
 }
 
 export type AuthorCreateWithoutUserInput = {
-  displayName: string
   slug: string
   imgUrl?: string | null
   specializationAdmin?: Prisma.SpecializationAdminCreateNestedManyWithoutAuthorInput
@@ -959,7 +917,6 @@ export type AuthorCreateWithoutUserInput = {
 
 export type AuthorUncheckedCreateWithoutUserInput = {
   id?: number
-  displayName: string
   slug: string
   imgUrl?: string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedCreateNestedManyWithoutAuthorInput
@@ -987,7 +944,6 @@ export type AuthorUpdateToOneWithWhereWithoutUserInput = {
 }
 
 export type AuthorUpdateWithoutUserInput = {
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specializationAdmin?: Prisma.SpecializationAdminUpdateManyWithoutAuthorNestedInput
@@ -1000,7 +956,6 @@ export type AuthorUpdateWithoutUserInput = {
 
 export type AuthorUncheckedUpdateWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1012,7 +967,6 @@ export type AuthorUncheckedUpdateWithoutUserInput = {
 }
 
 export type AuthorUpdateWithoutTeamsInput = {
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutAuthorNestedInput
@@ -1026,7 +980,6 @@ export type AuthorUpdateWithoutTeamsInput = {
 export type AuthorUncheckedUpdateWithoutTeamsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   username?: Prisma.StringFieldUpdateOperationsInput | string
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1039,13 +992,11 @@ export type AuthorUncheckedUpdateWithoutTeamsInput = {
 export type AuthorUncheckedUpdateManyWithoutTeamsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   username?: Prisma.StringFieldUpdateOperationsInput | string
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AuthorUpdateWithoutCoursesInput = {
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutAuthorNestedInput
@@ -1059,7 +1010,6 @@ export type AuthorUpdateWithoutCoursesInput = {
 export type AuthorUncheckedUpdateWithoutCoursesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   username?: Prisma.StringFieldUpdateOperationsInput | string
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1072,13 +1022,11 @@ export type AuthorUncheckedUpdateWithoutCoursesInput = {
 export type AuthorUncheckedUpdateManyWithoutCoursesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   username?: Prisma.StringFieldUpdateOperationsInput | string
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AuthorUpdateWithoutLessonsInput = {
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutAuthorNestedInput
@@ -1092,7 +1040,6 @@ export type AuthorUpdateWithoutLessonsInput = {
 export type AuthorUncheckedUpdateWithoutLessonsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   username?: Prisma.StringFieldUpdateOperationsInput | string
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specializationAdmin?: Prisma.SpecializationAdminUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1105,7 +1052,6 @@ export type AuthorUncheckedUpdateWithoutLessonsInput = {
 export type AuthorUncheckedUpdateManyWithoutLessonsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   username?: Prisma.StringFieldUpdateOperationsInput | string
-  displayName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -1189,7 +1135,6 @@ export type AuthorCountOutputTypeCountSkillsArgs<ExtArgs extends runtime.Types.E
 export type AuthorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   username?: boolean
-  displayName?: boolean
   slug?: boolean
   imgUrl?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1205,7 +1150,6 @@ export type AuthorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type AuthorSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   username?: boolean
-  displayName?: boolean
   slug?: boolean
   imgUrl?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1214,7 +1158,6 @@ export type AuthorSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
 export type AuthorSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   username?: boolean
-  displayName?: boolean
   slug?: boolean
   imgUrl?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1223,12 +1166,11 @@ export type AuthorSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 export type AuthorSelectScalar = {
   id?: boolean
   username?: boolean
-  displayName?: boolean
   slug?: boolean
   imgUrl?: boolean
 }
 
-export type AuthorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "displayName" | "slug" | "imgUrl", ExtArgs["result"]["author"]>
+export type AuthorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "slug" | "imgUrl", ExtArgs["result"]["author"]>
 export type AuthorInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   specializationAdmin?: boolean | Prisma.Author$specializationAdminArgs<ExtArgs>
@@ -1260,7 +1202,6 @@ export type $AuthorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     username: string
-    displayName: string
     slug: string
     imgUrl: string | null
   }, ExtArgs["result"]["author"]>
@@ -1695,7 +1636,6 @@ export interface Prisma__AuthorClient<T, Null = never, ExtArgs extends runtime.T
 export interface AuthorFieldRefs {
   readonly id: Prisma.FieldRef<"Author", 'Int'>
   readonly username: Prisma.FieldRef<"Author", 'String'>
-  readonly displayName: Prisma.FieldRef<"Author", 'String'>
   readonly slug: Prisma.FieldRef<"Author", 'String'>
   readonly imgUrl: Prisma.FieldRef<"Author", 'String'>
 }

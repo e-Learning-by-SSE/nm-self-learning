@@ -95,15 +95,8 @@ export const ModelName = {
   Group: 'Group',
   Permission: 'Permission',
   Features: 'Features',
-  StudentMetric_LearningTime: 'StudentMetric_LearningTime',
-  StudentMetric_DailyLearningTime: 'StudentMetric_DailyLearningTime',
-  StudentMetric_HourlyLearningTime: 'StudentMetric_HourlyLearningTime',
-  StudentMetric_LearningTimeByCourse: 'StudentMetric_LearningTimeByCourse',
-  StudentMetric_DailyLearningTimeByCourse: 'StudentMetric_DailyLearningTimeByCourse',
-  StudentMetric_CoursesCompletedBySubject: 'StudentMetric_CoursesCompletedBySubject',
-  StudentMetric_LearningStreak: 'StudentMetric_LearningStreak',
-  StudentMetric_AverageQuizAnswers: 'StudentMetric_AverageQuizAnswers',
-  StudentMetric_HourlyAverageQuizAnswers: 'StudentMetric_HourlyAverageQuizAnswers'
+  DailySignIn: 'DailySignIn',
+  SignInTracking: 'SignInTracking'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -399,7 +392,6 @@ export type StudentScalarFieldEnum = (typeof StudentScalarFieldEnum)[keyof typeo
 export const AuthorScalarFieldEnum = {
   id: 'id',
   username: 'username',
-  displayName: 'displayName',
   slug: 'slug',
   imgUrl: 'imgUrl'
 } as const
@@ -613,6 +605,7 @@ export const UserScalarFieldEnum = {
   image: 'image',
   role: 'role',
   defaultGroupId: 'defaultGroupId',
+  isDeletionPlaceholder: 'isDeletionPlaceholder',
   registrationCompleted: 'registrationCompleted',
   acceptedExperimentTerms: 'acceptedExperimentTerms',
   declinedExperimentTerms: 'declinedExperimentTerms'
@@ -677,109 +670,20 @@ export const FeaturesScalarFieldEnum = {
 export type FeaturesScalarFieldEnum = (typeof FeaturesScalarFieldEnum)[keyof typeof FeaturesScalarFieldEnum]
 
 
-export const StudentMetric_LearningTimeScalarFieldEnum = {
+export const DailySignInScalarFieldEnum = {
   userId: 'userId',
-  username: 'username',
-  timeSeconds: 'timeSeconds'
+  day: 'day'
 } as const
 
-export type StudentMetric_LearningTimeScalarFieldEnum = (typeof StudentMetric_LearningTimeScalarFieldEnum)[keyof typeof StudentMetric_LearningTimeScalarFieldEnum]
+export type DailySignInScalarFieldEnum = (typeof DailySignInScalarFieldEnum)[keyof typeof DailySignInScalarFieldEnum]
 
 
-export const StudentMetric_DailyLearningTimeScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  day: 'day',
-  timeSeconds: 'timeSeconds'
+export const SignInTrackingScalarFieldEnum = {
+  id: 'id',
+  startedAt: 'startedAt'
 } as const
 
-export type StudentMetric_DailyLearningTimeScalarFieldEnum = (typeof StudentMetric_DailyLearningTimeScalarFieldEnum)[keyof typeof StudentMetric_DailyLearningTimeScalarFieldEnum]
-
-
-export const StudentMetric_HourlyLearningTimeScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  hour: 'hour',
-  timeSeconds: 'timeSeconds'
-} as const
-
-export type StudentMetric_HourlyLearningTimeScalarFieldEnum = (typeof StudentMetric_HourlyLearningTimeScalarFieldEnum)[keyof typeof StudentMetric_HourlyLearningTimeScalarFieldEnum]
-
-
-export const StudentMetric_LearningTimeByCourseScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  courseId: 'courseId',
-  courseTitle: 'courseTitle',
-  timeSeconds: 'timeSeconds'
-} as const
-
-export type StudentMetric_LearningTimeByCourseScalarFieldEnum = (typeof StudentMetric_LearningTimeByCourseScalarFieldEnum)[keyof typeof StudentMetric_LearningTimeByCourseScalarFieldEnum]
-
-
-export const StudentMetric_DailyLearningTimeByCourseScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  courseId: 'courseId',
-  courseTitle: 'courseTitle',
-  day: 'day',
-  timeSeconds: 'timeSeconds'
-} as const
-
-export type StudentMetric_DailyLearningTimeByCourseScalarFieldEnum = (typeof StudentMetric_DailyLearningTimeByCourseScalarFieldEnum)[keyof typeof StudentMetric_DailyLearningTimeByCourseScalarFieldEnum]
-
-
-export const StudentMetric_CoursesCompletedBySubjectScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  subjectId: 'subjectId',
-  subjectTitle: 'subjectTitle',
-  completedCoursesCount: 'completedCoursesCount',
-  completedCourses: 'completedCourses'
-} as const
-
-export type StudentMetric_CoursesCompletedBySubjectScalarFieldEnum = (typeof StudentMetric_CoursesCompletedBySubjectScalarFieldEnum)[keyof typeof StudentMetric_CoursesCompletedBySubjectScalarFieldEnum]
-
-
-export const StudentMetric_LearningStreakScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  longestStreakDays: 'longestStreakDays',
-  currentStreakDays: 'currentStreakDays'
-} as const
-
-export type StudentMetric_LearningStreakScalarFieldEnum = (typeof StudentMetric_LearningStreakScalarFieldEnum)[keyof typeof StudentMetric_LearningStreakScalarFieldEnum]
-
-
-export const StudentMetric_AverageQuizAnswersScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  courseId: 'courseId',
-  courseTitle: 'courseTitle',
-  lessonId: 'lessonId',
-  lessonTitle: 'lessonTitle',
-  wrongAnswers: 'wrongAnswers',
-  correctAnswers: 'correctAnswers',
-  averageAccuracyRate: 'averageAccuracyRate'
-} as const
-
-export type StudentMetric_AverageQuizAnswersScalarFieldEnum = (typeof StudentMetric_AverageQuizAnswersScalarFieldEnum)[keyof typeof StudentMetric_AverageQuizAnswersScalarFieldEnum]
-
-
-export const StudentMetric_HourlyAverageQuizAnswersScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  courseId: 'courseId',
-  courseTitle: 'courseTitle',
-  lessonId: 'lessonId',
-  lessonTitle: 'lessonTitle',
-  hour: 'hour',
-  wrongAnswers: 'wrongAnswers',
-  correctAnswers: 'correctAnswers',
-  averageAccuracyRate: 'averageAccuracyRate'
-} as const
-
-export type StudentMetric_HourlyAverageQuizAnswersScalarFieldEnum = (typeof StudentMetric_HourlyAverageQuizAnswersScalarFieldEnum)[keyof typeof StudentMetric_HourlyAverageQuizAnswersScalarFieldEnum]
+export type SignInTrackingScalarFieldEnum = (typeof SignInTrackingScalarFieldEnum)[keyof typeof SignInTrackingScalarFieldEnum]
 
 
 export const SortOrder = {

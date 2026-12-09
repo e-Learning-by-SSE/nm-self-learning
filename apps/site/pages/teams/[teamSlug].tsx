@@ -53,7 +53,7 @@ async function getTeam(slug: string) {
 			authors: {
 				select: {
 					slug: true,
-					displayName: true,
+					user: { select: { displayName: true } },
 					imgUrl: true
 				}
 			}
@@ -77,7 +77,7 @@ export default function TeamPage({ team, markdownDescription }: TeamPageProps) {
 								<AuthorChip
 									key={author.slug}
 									slug={author.slug}
-									displayName={author.displayName}
+									displayName={author.user.displayName}
 									imgUrl={author.imgUrl}
 								/>
 							))}

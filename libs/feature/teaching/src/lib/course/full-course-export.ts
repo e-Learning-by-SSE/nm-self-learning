@@ -3,8 +3,10 @@ import { CourseContent } from "@self-learning/types";
 import { LessonData, getLessons } from "@self-learning/lesson/server";
 import { ResolvedValue } from "@self-learning/types";
 
+export type CourseExportAuthor = { displayName: string; email?: string | null };
+
 async function loadFullCourse(slug: string) {
-	return database.course.findUniqueOrThrow({
+	const course = await database.course.findUniqueOrThrow({
 		where: { slug: slug },
 		select: {
 			courseId: true,
@@ -18,11 +20,8 @@ async function loadFullCourse(slug: string) {
 			meta: true,
 			authors: {
 				select: {
-					displayName: true,
 					user: {
-						select: {
-							email: true
-						}
+						select: { displayName: true }
 					}
 				}
 			},
@@ -40,6 +39,12 @@ async function loadFullCourse(slug: string) {
 			}
 		}
 	});
+	return {
+		...course,
+		authors: course.authors.map(({ user }): CourseExportAuthor => ({
+			displayName: user.displayName
+		}))
+	};
 }
 
 export type FullCourseData = ResolvedValue<typeof loadFullCourse>;

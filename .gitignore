@@ -68,3 +68,4 @@ db_scripts/*
 
 # AI tools
 .claude/worktrees
+apps/site/tsconfig.tsbuildinfo

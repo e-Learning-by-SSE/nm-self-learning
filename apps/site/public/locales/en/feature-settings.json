@@ -1,4 +1,8 @@
 {
+  "Disable_Statistics_Title": "Disable learning statistics?",
+  "Disable_Statistics_Description": "If you disable learning statistics, no further personal learning analytics data will be recorded and the learning diary will also be disabled. As a result, learning analytics and the learning diary will no longer be able to show complete data.",
+  "Disable_Statistics_Confirm": "Disable learning statistics",
+
     "Save Profile": "Save $t(common:Profile)",
     "You will soon be able to enter your email address here.": "You will soon be able to enter your email address here.",
     "Be Careful! This changes cannot be undone.": "Be Careful! This changes cannot be undone.",

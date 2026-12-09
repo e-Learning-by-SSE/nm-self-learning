@@ -140,11 +140,10 @@ export default function SettingsPage(props: PageProps) {
 				});
 				return;
 			}
+			await updateFeatures(update);
 			setSettings(prev => {
 				const newFeatureFlags = { ...prev.featureFlags, ...update };
 				const newSettings = { ...prev, featureFlags: newFeatureFlags };
-
-				void updateFeatures(update);
 				return newSettings;
 			});
 			setHasSettingsChanged(true);

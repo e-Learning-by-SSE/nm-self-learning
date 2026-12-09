@@ -152,13 +152,15 @@ describe("REST API of Lesson Router", () => {
 					authors: lesson.authors.map((author: MockAuthor) => {
 						if (typeof author === "string") {
 							return {
-								displayName: `Display ${author}`,
+								user: { displayName: `Display ${author}` },
 								slug: author.toLowerCase(),
 								imgUrl: null
 							};
 						} else {
 							return {
-								displayName: author.displayName || `Display ${author.username}`,
+								user: {
+									displayName: author.displayName || `Display ${author.username}`
+								},
 								slug: author.slug || author.username.toLowerCase(),
 								imgUrl: author.imgUrl || null
 							};

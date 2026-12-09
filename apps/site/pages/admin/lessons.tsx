@@ -15,11 +15,15 @@ import { formatDateDistanceToNow } from "@self-learning/util/common";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { withTranslations } from "@self-learning/api";
-import { LessonDeleteOption } from "@self-learning/teaching";
+import { I18N_NAMESPACE as NS_TEACHING, LessonDeleteOption } from "@self-learning/teaching";
 import { keepPreviousData } from "@tanstack/react-query";
+import { useTranslation } from "next-i18next";
 
 export default function LessonManagementPage() {
 	const router = useRouter();
+	const { t: t_common } = useTranslation("common");
+	const { t: t_admin } = useTranslation("pages-admin");
+	const { t: t_teaching } = useTranslation("feature-teaching");
 	const { page = 1, title: titleRaw } = router.query;
 	const title = typeof titleRaw === "string" ? titleRaw : "";
 	const pageNumber = typeof page === "string" ? Number(page) : 1;
@@ -44,16 +48,16 @@ export default function LessonManagementPage() {
 	return (
 		<CenteredSection>
 			<div className="mb-16 flex items-center justify-between gap-4 ">
-				<h1 className="text-5xl">Lerneinheiten</h1>
+				<h1 className="text-5xl">{t_admin("Lessons_Title")}</h1>
 
 				<Link href="/teaching/lessons/create" className="btn-primary flex w-fit">
 					<PlusIcon className="icon h-5" />
-					<span>Lerneinheit erstellen</span>
+					<span>{t_admin("Create_Lesson")}</span>
 				</Link>
 			</div>
 
 			<SearchField
-				placeholder="Suche nach Titel"
+				placeholder={t_common("Search_By_Title_Placeholder")}
 				value={title}
 				onChange={e => {
 					router.push(
@@ -74,9 +78,9 @@ export default function LessonManagementPage() {
 			<Table
 				head={
 					<>
-						<TableHeaderColumn>Titel</TableHeaderColumn>
-						<TableHeaderColumn>Von</TableHeaderColumn>
-						<TableHeaderColumn>Letzte Änderung</TableHeaderColumn>
+						<TableHeaderColumn>{t_common("Title")}</TableHeaderColumn>
+						<TableHeaderColumn>{t_common("By")}</TableHeaderColumn>
+						<TableHeaderColumn>{t_admin("Last_Changed")}</TableHeaderColumn>
 						<TableHeaderColumn></TableHeaderColumn>
 					</>
 				}
@@ -99,14 +103,17 @@ export default function LessonManagementPage() {
 						</TableDataColumn>
 
 						<TableDataColumn>
-							{formatDateDistanceToNow(lesson.updatedAt)}
+							{formatDateDistanceToNow(
+								lesson.updatedAt,
+								router.locale === "en" ? "en" : "de"
+							)}
 						</TableDataColumn>
 						<TableDataColumn>
 							<Link href={`/teaching/lessons/edit/${lesson.lessonId}`}>
 								<IconOnlyButton
 									icon={<PencilIcon className="h-5 w-5" />}
 									className="btn-stroked"
-									title={"Lerninhalt bearbeiten"}
+									title={t_teaching("Edit_Lesson")}
 								/>
 							</Link>
 							<LessonDeleteOption
@@ -125,5 +132,7 @@ export default function LessonManagementPage() {
 }
 
 export const getServerSideProps = withTranslations(
-	Array.from(new Set(["common", "pages-dashboard", ...NS_UI_COMMON]))
+	Array.from(
+		new Set(["common", "pages-dashboard", "pages-admin", ...NS_UI_COMMON, ...NS_TEACHING])
+	)
 );

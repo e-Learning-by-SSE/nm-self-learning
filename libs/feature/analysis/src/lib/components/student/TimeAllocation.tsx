@@ -1,147 +1,115 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import { trpc } from "@self-learning/api-client";
-import { Pie } from "react-chartjs-2";
-import { Chart as ChartJS, ArcElement, Tooltip, Legend, ChartOptions } from "chart.js";
-import { useMemo } from "react";
+import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { useTranslation } from "next-i18next";
 
-ChartJS.register(ArcElement, Tooltip, Legend);
+const PAGE_SIZE = 5;
 
 export function TimeAllocation() {
 	const { t } = useTranslation("student-analytics");
-	const { data, isLoading } = trpc.metrics.getStudentMetric_LearningTimeByCourse.useQuery();
+	const { data: courses, isLoading, isError } = trpc.metrics.getCourseLearningTimes.useQuery();
+	const [page, setPage] = useState(0);
+	const pageCount = Math.ceil((courses?.length ?? 0) / PAGE_SIZE);
+	const currentPage = Math.min(page, Math.max(pageCount - 1, 0));
+	const visibleCourses = courses?.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+	const maxSeconds = courses?.[0]?.seconds ?? 0;
 
-	const courses = (data ?? []).filter(
-		c => c.courseTitle && c.courseTitle !== "N/A" && (c.timeSeconds ?? 0) > 0
-	);
-
-	const totalSeconds = courses.reduce((acc, c) => acc + (c.timeSeconds ?? 0), 0);
-	const totalHours = Math.floor(totalSeconds / 3600);
-	const totalMinutes = Math.round((totalSeconds % 3600) / 60);
-
-	// Muted palette
-	const generateSoftPalette = (count: number): string[] => {
-		const baseColors = [
-			"#A7F3D0",
-			"#6EE7B7",
-			"#5EEAD4",
-			"#93C5FD",
-			"#BFDBFE",
-			"#C7D2FE",
-			"#D1FAE5",
-			"#E5E7EB",
-			"#9CA3AF",
-			"#CBD5E1"
-		];
-		if (count > baseColors.length) {
-			for (let i = baseColors.length; i < count; i++) {
-				const hue = 180 + ((i * 15) % 60);
-				const color = `hsl(${hue}, 30%, 75%)`;
-				baseColors.push(color);
-			}
-		}
-		return baseColors.slice(0, count);
-	};
-
-	const chartData = useMemo(() => {
-		if (courses.length === 0 || totalSeconds === 0) {
-			return {
-				labels: [t("noData")],
-				datasets: [{ data: [1], backgroundColor: ["#E5E7EB"] }]
-			};
-		}
-
-		const labels = courses.map(c => c.courseTitle);
-		const values = courses.map(c => Math.round(((c.timeSeconds ?? 0) / totalSeconds) * 100));
-		const colors = generateSoftPalette(courses.length);
-
-		return {
-			labels,
-			datasets: [
-				{
-					label: t("timeAllocationTitle"),
-					data: values,
-					backgroundColor: colors,
-					borderColor: "#fff",
-					borderWidth: 2
-				}
-			]
-		};
-	}, [courses, totalSeconds, t]);
-
-	const options: ChartOptions<"pie"> = {
-		animation: { duration: 1200, easing: "easeOutQuart" },
-		plugins: {
-			legend: {
-				position: "bottom",
-				align: "center",
-				labels: {
-					color: "#374151",
-					font: { size: 13 },
-					usePointStyle: true,
-					pointStyle: "circle",
-					boxWidth: 10, // smaller round icons
-					padding: 8 // tighter vertical spacing
-				}
-			},
-			tooltip: {
-				callbacks: {
-					title: function () {
-						return "";
-					},
-
-					// Creates a custom label that combines subject and percentage
-					label: function (context) {
-						const label = context.label || "";
-						const value = context.parsed || 0;
-						return `${label}: ${value}%`;
-					}
-				}
-			}
-		},
-		maintainAspectRatio: false
-	};
-
-	if (isLoading) {
-		return (
-			<div className="w-full h-full rounded-lg border border-light-border bg-white shadow-sm p-6 text-center text-gray-500">
-				{t("loading")}
-			</div>
-		);
-	}
-
-	if (courses.length === 0) {
-		return (
-			<div className="w-full h-full rounded-lg border border-light-border bg-white shadow-sm p-6 text-center text-gray-500">
-				{t("noData")}
-			</div>
-		);
+	function formatDuration(seconds: number) {
+		const minutes = Math.round(seconds / 60);
+		if (minutes === 0) return t("Course_Time_Less_Than_Minute");
+		const hours = Math.floor(minutes / 60);
+		const remainingMinutes = minutes % 60;
+		if (!hours) return t("Course_Time_Minutes", { minutes: remainingMinutes });
+		if (!remainingMinutes) return t("Course_Time_Hours", { hours });
+		return t("Course_Time_Hours_Minutes", { hours, minutes: remainingMinutes });
 	}
 
 	return (
-		<div
+		<section
 			id="TimeAllocationChart"
-			className="w-full h-full rounded-lg border border-light-border bg-white shadow-sm hover:shadow-md transition-shadow p-6 flex flex-col text-center sm:text-left"
+			aria-labelledby="course-time-title"
+			className="w-full min-h-[34rem] rounded-lg border border-light-border bg-white shadow-sm p-4 sm:p-6 flex flex-col"
 		>
-			<h2 className="text-xl font-semibold text-gray-800 mb-4 sm:text-left text-center">
-				{t("timeAllocationTitle")}
-			</h2>
-
-			{/* Chart container – slightly larger (≈10%) */}
-			<div
-				className="relative flex-grow w-full mx-auto"
-				style={{ height: "250px", maxWidth: "520px" }}
-			>
-				<Pie data={chartData} options={options} />
+			<div className="flex items-center justify-between gap-3 mb-4">
+				<h2 id="course-time-title" className="text-xl font-semibold text-gray-800">
+					{t("timeAllocationTitle")}
+				</h2>
+				{pageCount > 1 && (
+					<div className="flex items-center gap-2">
+						<button
+							type="button"
+							onClick={() => setPage((currentPage + pageCount - 1) % pageCount)}
+							className="p-2 rounded-full hover:bg-gray-100"
+							aria-label={t("Previous_Course_Group")}
+						>
+							<ChevronLeftIcon className="h-5 w-5 text-gray-600" />
+						</button>
+						<button
+							type="button"
+							onClick={() => setPage((currentPage + 1) % pageCount)}
+							className="p-2 rounded-full hover:bg-gray-100"
+							aria-label={t("Next_Course_Group")}
+						>
+							<ChevronRightIcon className="h-5 w-5 text-gray-600" />
+						</button>
+					</div>
+				)}
 			</div>
-
-			<div className="mt-5 text-sm text-gray-700 border-t pt-3 sm:text-left text-center">
-				<b>{t("totalLearningTime")}:</b>{" "}
-				{totalHours > 0
-					? `${totalHours} ${t("hours")}${totalMinutes > 0 ? ` ${t("and")} ${totalMinutes} ${t("minutes")}` : ""}`
-					: `${totalMinutes} ${t("minutes")}`}
-			</div>
-		</div>
+			<p className="-mt-2 mb-4 text-xs text-gray-500">{t("Course_Time_Estimate_Note")}</p>
+			{isLoading ? (
+				<p role="status" className="text-sm text-gray-500">
+					{t("loading")}
+				</p>
+			) : isError ? (
+				<p role="alert" className="text-sm text-gray-500">
+					{t("Course_Time_Error")}
+				</p>
+			) : !courses?.length ? (
+				<p className="text-sm text-gray-500">{t("noDataAvailable")}</p>
+			) : (
+				<>
+					<ul className="space-y-4" aria-label={t("timeAllocationTitle")}>
+						{visibleCourses?.map(course => (
+							<li key={course.courseId}>
+								<Link
+									href={`/learning-analytics/${encodeURIComponent(course.courseId)}`}
+									aria-label={t("Course_Analysis_Open", { title: course.title })}
+									className="block rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-c-primary"
+								>
+									<span className="font-medium text-c-primary hover:underline break-words">
+										{course.title}
+									</span>
+									<div
+										aria-hidden="true"
+										className="mt-2 h-3 overflow-hidden rounded-full bg-gray-200"
+									>
+										<div
+											className="h-full rounded-full bg-c-primary"
+											style={{
+												width: `${maxSeconds > 0 ? (course.seconds / maxSeconds) * 100 : 0}%`
+											}}
+										/>
+									</div>
+								</Link>
+								<p className="mt-1 text-xs text-gray-500">
+									{formatDuration(course.seconds)}
+								</p>
+							</li>
+						))}
+					</ul>
+					{pageCount > 0 && (
+						<p
+							className="mt-auto pt-4 text-center text-sm text-gray-500"
+							aria-live="polite"
+						>
+							{t("Course_Group_Page", { page: currentPage + 1, total: pageCount })}
+						</p>
+					)}
+				</>
+			)}
+		</section>
 	);
 }

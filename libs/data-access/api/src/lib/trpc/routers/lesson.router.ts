@@ -685,7 +685,9 @@ export async function findLessons({
 				title: true,
 				slug: true,
 				updatedAt: true,
-				authors: { select: { displayName: true, slug: true, imgUrl: true } }
+				authors: {
+					select: { user: { select: { displayName: true } }, slug: true, imgUrl: true }
+				}
 			},
 			orderBy: { updatedAt: "desc" },
 			where,
@@ -695,7 +697,16 @@ export async function findLessons({
 		database.lesson.count({ where })
 	]);
 
-	return { lessons, count };
+	return {
+		lessons: lessons.map(lesson => ({
+			...lesson,
+			authors: lesson.authors.map(({ user, ...author }) => ({
+				...author,
+				displayName: user.displayName
+			}))
+		})),
+		count
+	};
 }
 
 async function callRagJob(

@@ -16,7 +16,7 @@ export async function getCourseData(slug: string, forUsername?: string) {
 			subtitle: true,
 			authors: {
 				select: {
-					displayName: true,
+					user: { select: { displayName: true } },
 					slug: true,
 					imgUrl: true
 				}
@@ -69,6 +69,10 @@ export async function getCourseData(slug: string, forUsername?: string) {
 
 	return {
 		...course,
+		authors: course.authors.map(({ user, ...author }) => ({
+			...author,
+			displayName: user.displayName
+		})),
 		content,
 		isGenerated: isDynamic && !!path,
 		isStale: !!path && path.courseVersion !== course.version

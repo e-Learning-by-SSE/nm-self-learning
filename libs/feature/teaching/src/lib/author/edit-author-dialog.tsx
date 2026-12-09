@@ -5,13 +5,13 @@ import {
 	ImageOrPlaceholder,
 	OnDialogCloseFn
 } from "@self-learning/ui/common";
-import { InputWithButton, LabeledField, Upload, useSlugify } from "@self-learning/ui/forms";
+import { InputWithButton, LabeledField, Upload } from "@self-learning/ui/forms";
+import { slugify } from "@self-learning/util/common";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 export const editAuthorSchema = z.object({
 	slug: z.string().min(3),
-	displayName: z.string().min(3),
 	imgUrl: z.string().nullable()
 });
 
@@ -21,7 +21,7 @@ export function EditAuthorDialog({
 	onClose,
 	author
 }: {
-	author: Author;
+	author: Author & { displayName: string };
 	onClose: OnDialogCloseFn<Author>;
 }) {
 	const form = useForm({
@@ -33,7 +33,11 @@ export function EditAuthorDialog({
 		formState: { errors }
 	} = form;
 
-	const { slugifyField, slugifyIfEmpty } = useSlugify(form, "displayName", "slug");
+	const slugifyField = () =>
+		form.setValue("slug", slugify(author.displayName, { lower: true }));
+	const slugifyIfEmpty = () => {
+		if (!form.getValues("slug")) slugifyField();
+	};
 
 	return (
 		<Dialog title={author.displayName} onClose={onClose}>
@@ -43,15 +47,6 @@ export function EditAuthorDialog({
 				})}
 			>
 				<div className="flex flex-col gap-4">
-					<LabeledField label="Name" error={errors.displayName?.message}>
-						<input
-							{...form.register("displayName")}
-							type="text"
-							className="textfield"
-							autoComplete="off"
-						/>
-					</LabeledField>
-
 					<LabeledField label="Slug" error={errors.slug?.message}>
 						<InputWithButton
 							input={

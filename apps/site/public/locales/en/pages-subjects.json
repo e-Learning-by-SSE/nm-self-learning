@@ -1,0 +1,9 @@
+{
+	"Empty_Content": "There is no content here yet.",
+	"Course_Count_one": "{{count}} $t(common:Course)",
+	"Course_Count_other": "{{count}} $t(common:Course_other)",
+	"Lesson_Count_one": "{{count}} $t(common:Lesson)",
+	"Lesson_Count_other": "{{count}} $t(common:Lesson_other)",
+	"Course_Type_Static": "Learning course",
+	"Course_Type_Dynamic": "Dynamic course"
+}

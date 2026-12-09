@@ -1,6 +1,6 @@
 import { LinkIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
-import { DropdownMenu } from "@self-learning/ui/common";
+import { DropdownMenu, getPrivacyNoticeTarget } from "@self-learning/ui/common";
 import { useTranslation } from "next-i18next";
 import { useRouter } from "next/router";
 import { ChevronDownIcon } from "@heroicons/react/24/solid";
@@ -27,6 +27,10 @@ function FooterElement({
 
 export function Footer() {
 	const { t } = useTranslation("common");
+	const privacyTarget = getPrivacyNoticeTarget(
+		t("PRIVACY_NOTICE_URL", { defaultValue: "" }),
+		t("PRIVACY_NOTICE_CONTENT", { defaultValue: "" })
+	);
 	return (
 		<footer className="border-t-c-border border-t bg-white px-6 py-2 text-c-text-muted mt-auto">
 			<div
@@ -42,7 +46,16 @@ export function Footer() {
 				<div className="flex space-x-4">
 					<FooterElement href="ABOUT_URL" text="ABOUT_Label" />
 					<FooterElement href="BLOG_URL" text="BLOG_Label" />
-					<FooterElement href="PRIVACY_NOTICE_URL" text="PRIVACY_NOTICE_Label" />
+					{privacyTarget && (
+						<Link
+							href={privacyTarget.href}
+							target={privacyTarget.external ? "_blank" : undefined}
+							rel={privacyTarget.external ? "noopener noreferrer" : undefined}
+							className="text-sm font-medium hover:text-c-primary"
+						>
+							{t("PRIVACY_NOTICE_Label")}
+						</Link>
+					)}
 					<FooterElement href="IMPRINT_URL" text="IMPRINT_Label" />
 					<LanguageSwitcher />
 				</div>
@@ -58,6 +71,7 @@ function LanguageSwitcher() {
 	return (
 		<DropdownMenu
 			dropdownPosition="top"
+			buttonAs="button"
 			title="Sprache ändern"
 			button={
 				<span className="text-sm font-medium hover:text-c-primary flex items-center gap-1">

@@ -441,15 +441,8 @@ export const ModelName = {
   Group: 'Group',
   Permission: 'Permission',
   Features: 'Features',
-  StudentMetric_LearningTime: 'StudentMetric_LearningTime',
-  StudentMetric_DailyLearningTime: 'StudentMetric_DailyLearningTime',
-  StudentMetric_HourlyLearningTime: 'StudentMetric_HourlyLearningTime',
-  StudentMetric_LearningTimeByCourse: 'StudentMetric_LearningTimeByCourse',
-  StudentMetric_DailyLearningTimeByCourse: 'StudentMetric_DailyLearningTimeByCourse',
-  StudentMetric_CoursesCompletedBySubject: 'StudentMetric_CoursesCompletedBySubject',
-  StudentMetric_LearningStreak: 'StudentMetric_LearningStreak',
-  StudentMetric_AverageQuizAnswers: 'StudentMetric_AverageQuizAnswers',
-  StudentMetric_HourlyAverageQuizAnswers: 'StudentMetric_HourlyAverageQuizAnswers'
+  DailySignIn: 'DailySignIn',
+  SignInTracking: 'SignInTracking'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -465,7 +458,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "gamificationProfile" | "achievement" | "achievementProgress" | "learningDiaryPage" | "learningLocation" | "learningStrategy" | "learningTechnique" | "techniqueRating" | "learningDiaryLearnedLessons" | "learningGoal" | "uploadedAssets" | "license" | "skill" | "eventLog" | "notification" | "notificationUser" | "userNotificationSetting" | "reminderLog" | "llmConfiguration" | "aiTutorProfile" | "jobQueue" | "student" | "author" | "subjectAdmin" | "specializationAdmin" | "team" | "subject" | "specialization" | "course" | "generatedLessonPath" | "enrollment" | "lesson" | "startedLesson" | "completedLesson" | "quizAttempt" | "quizAnswer" | "account" | "session" | "user" | "verificationToken" | "member" | "group" | "permission" | "features" | "studentMetric_LearningTime" | "studentMetric_DailyLearningTime" | "studentMetric_HourlyLearningTime" | "studentMetric_LearningTimeByCourse" | "studentMetric_DailyLearningTimeByCourse" | "studentMetric_CoursesCompletedBySubject" | "studentMetric_LearningStreak" | "studentMetric_AverageQuizAnswers" | "studentMetric_HourlyAverageQuizAnswers"
+    modelProps: "gamificationProfile" | "achievement" | "achievementProgress" | "learningDiaryPage" | "learningLocation" | "learningStrategy" | "learningTechnique" | "techniqueRating" | "learningDiaryLearnedLessons" | "learningGoal" | "uploadedAssets" | "license" | "skill" | "eventLog" | "notification" | "notificationUser" | "userNotificationSetting" | "reminderLog" | "llmConfiguration" | "aiTutorProfile" | "jobQueue" | "student" | "author" | "subjectAdmin" | "specializationAdmin" | "team" | "subject" | "specialization" | "course" | "generatedLessonPath" | "enrollment" | "lesson" | "startedLesson" | "completedLesson" | "quizAttempt" | "quizAnswer" | "account" | "session" | "user" | "verificationToken" | "member" | "group" | "permission" | "features" | "dailySignIn" | "signInTracking"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3725,345 +3718,151 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    StudentMetric_LearningTime: {
-      payload: Prisma.$StudentMetric_LearningTimePayload<ExtArgs>
-      fields: Prisma.StudentMetric_LearningTimeFieldRefs
+    DailySignIn: {
+      payload: Prisma.$DailySignInPayload<ExtArgs>
+      fields: Prisma.DailySignInFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.StudentMetric_LearningTimeFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningTimePayload> | null
+          args: Prisma.DailySignInFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailySignInPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.StudentMetric_LearningTimeFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningTimePayload>
+          args: Prisma.DailySignInFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailySignInPayload>
         }
         findFirst: {
-          args: Prisma.StudentMetric_LearningTimeFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningTimePayload> | null
+          args: Prisma.DailySignInFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailySignInPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.StudentMetric_LearningTimeFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningTimePayload>
+          args: Prisma.DailySignInFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailySignInPayload>
         }
         findMany: {
-          args: Prisma.StudentMetric_LearningTimeFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningTimePayload>[]
+          args: Prisma.DailySignInFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailySignInPayload>[]
+        }
+        create: {
+          args: Prisma.DailySignInCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailySignInPayload>
+        }
+        createMany: {
+          args: Prisma.DailySignInCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DailySignInCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailySignInPayload>[]
+        }
+        delete: {
+          args: Prisma.DailySignInDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailySignInPayload>
+        }
+        update: {
+          args: Prisma.DailySignInUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailySignInPayload>
+        }
+        deleteMany: {
+          args: Prisma.DailySignInDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DailySignInUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DailySignInUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailySignInPayload>[]
+        }
+        upsert: {
+          args: Prisma.DailySignInUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailySignInPayload>
         }
         aggregate: {
-          args: Prisma.StudentMetric_LearningTimeAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateStudentMetric_LearningTime>
+          args: Prisma.DailySignInAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDailySignIn>
         }
         groupBy: {
-          args: Prisma.StudentMetric_LearningTimeGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_LearningTimeGroupByOutputType>[]
+          args: Prisma.DailySignInGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DailySignInGroupByOutputType>[]
         }
         count: {
-          args: Prisma.StudentMetric_LearningTimeCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_LearningTimeCountAggregateOutputType> | number
+          args: Prisma.DailySignInCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DailySignInCountAggregateOutputType> | number
         }
       }
     }
-    StudentMetric_DailyLearningTime: {
-      payload: Prisma.$StudentMetric_DailyLearningTimePayload<ExtArgs>
-      fields: Prisma.StudentMetric_DailyLearningTimeFieldRefs
+    SignInTracking: {
+      payload: Prisma.$SignInTrackingPayload<ExtArgs>
+      fields: Prisma.SignInTrackingFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.StudentMetric_DailyLearningTimeFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_DailyLearningTimePayload> | null
+          args: Prisma.SignInTrackingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SignInTrackingPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.StudentMetric_DailyLearningTimeFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_DailyLearningTimePayload>
+          args: Prisma.SignInTrackingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SignInTrackingPayload>
         }
         findFirst: {
-          args: Prisma.StudentMetric_DailyLearningTimeFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_DailyLearningTimePayload> | null
+          args: Prisma.SignInTrackingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SignInTrackingPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.StudentMetric_DailyLearningTimeFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_DailyLearningTimePayload>
+          args: Prisma.SignInTrackingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SignInTrackingPayload>
         }
         findMany: {
-          args: Prisma.StudentMetric_DailyLearningTimeFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_DailyLearningTimePayload>[]
+          args: Prisma.SignInTrackingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SignInTrackingPayload>[]
+        }
+        create: {
+          args: Prisma.SignInTrackingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SignInTrackingPayload>
+        }
+        createMany: {
+          args: Prisma.SignInTrackingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SignInTrackingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SignInTrackingPayload>[]
+        }
+        delete: {
+          args: Prisma.SignInTrackingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SignInTrackingPayload>
+        }
+        update: {
+          args: Prisma.SignInTrackingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SignInTrackingPayload>
+        }
+        deleteMany: {
+          args: Prisma.SignInTrackingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SignInTrackingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SignInTrackingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SignInTrackingPayload>[]
+        }
+        upsert: {
+          args: Prisma.SignInTrackingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SignInTrackingPayload>
         }
         aggregate: {
-          args: Prisma.StudentMetric_DailyLearningTimeAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateStudentMetric_DailyLearningTime>
+          args: Prisma.SignInTrackingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSignInTracking>
         }
         groupBy: {
-          args: Prisma.StudentMetric_DailyLearningTimeGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_DailyLearningTimeGroupByOutputType>[]
+          args: Prisma.SignInTrackingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SignInTrackingGroupByOutputType>[]
         }
         count: {
-          args: Prisma.StudentMetric_DailyLearningTimeCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_DailyLearningTimeCountAggregateOutputType> | number
-        }
-      }
-    }
-    StudentMetric_HourlyLearningTime: {
-      payload: Prisma.$StudentMetric_HourlyLearningTimePayload<ExtArgs>
-      fields: Prisma.StudentMetric_HourlyLearningTimeFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.StudentMetric_HourlyLearningTimeFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_HourlyLearningTimePayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.StudentMetric_HourlyLearningTimeFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_HourlyLearningTimePayload>
-        }
-        findFirst: {
-          args: Prisma.StudentMetric_HourlyLearningTimeFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_HourlyLearningTimePayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.StudentMetric_HourlyLearningTimeFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_HourlyLearningTimePayload>
-        }
-        findMany: {
-          args: Prisma.StudentMetric_HourlyLearningTimeFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_HourlyLearningTimePayload>[]
-        }
-        aggregate: {
-          args: Prisma.StudentMetric_HourlyLearningTimeAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateStudentMetric_HourlyLearningTime>
-        }
-        groupBy: {
-          args: Prisma.StudentMetric_HourlyLearningTimeGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_HourlyLearningTimeGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.StudentMetric_HourlyLearningTimeCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_HourlyLearningTimeCountAggregateOutputType> | number
-        }
-      }
-    }
-    StudentMetric_LearningTimeByCourse: {
-      payload: Prisma.$StudentMetric_LearningTimeByCoursePayload<ExtArgs>
-      fields: Prisma.StudentMetric_LearningTimeByCourseFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.StudentMetric_LearningTimeByCourseFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningTimeByCoursePayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.StudentMetric_LearningTimeByCourseFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningTimeByCoursePayload>
-        }
-        findFirst: {
-          args: Prisma.StudentMetric_LearningTimeByCourseFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningTimeByCoursePayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.StudentMetric_LearningTimeByCourseFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningTimeByCoursePayload>
-        }
-        findMany: {
-          args: Prisma.StudentMetric_LearningTimeByCourseFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningTimeByCoursePayload>[]
-        }
-        aggregate: {
-          args: Prisma.StudentMetric_LearningTimeByCourseAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateStudentMetric_LearningTimeByCourse>
-        }
-        groupBy: {
-          args: Prisma.StudentMetric_LearningTimeByCourseGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_LearningTimeByCourseGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.StudentMetric_LearningTimeByCourseCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_LearningTimeByCourseCountAggregateOutputType> | number
-        }
-      }
-    }
-    StudentMetric_DailyLearningTimeByCourse: {
-      payload: Prisma.$StudentMetric_DailyLearningTimeByCoursePayload<ExtArgs>
-      fields: Prisma.StudentMetric_DailyLearningTimeByCourseFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.StudentMetric_DailyLearningTimeByCourseFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_DailyLearningTimeByCoursePayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.StudentMetric_DailyLearningTimeByCourseFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_DailyLearningTimeByCoursePayload>
-        }
-        findFirst: {
-          args: Prisma.StudentMetric_DailyLearningTimeByCourseFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_DailyLearningTimeByCoursePayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.StudentMetric_DailyLearningTimeByCourseFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_DailyLearningTimeByCoursePayload>
-        }
-        findMany: {
-          args: Prisma.StudentMetric_DailyLearningTimeByCourseFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_DailyLearningTimeByCoursePayload>[]
-        }
-        aggregate: {
-          args: Prisma.StudentMetric_DailyLearningTimeByCourseAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateStudentMetric_DailyLearningTimeByCourse>
-        }
-        groupBy: {
-          args: Prisma.StudentMetric_DailyLearningTimeByCourseGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_DailyLearningTimeByCourseGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.StudentMetric_DailyLearningTimeByCourseCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_DailyLearningTimeByCourseCountAggregateOutputType> | number
-        }
-      }
-    }
-    StudentMetric_CoursesCompletedBySubject: {
-      payload: Prisma.$StudentMetric_CoursesCompletedBySubjectPayload<ExtArgs>
-      fields: Prisma.StudentMetric_CoursesCompletedBySubjectFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.StudentMetric_CoursesCompletedBySubjectFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_CoursesCompletedBySubjectPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.StudentMetric_CoursesCompletedBySubjectFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_CoursesCompletedBySubjectPayload>
-        }
-        findFirst: {
-          args: Prisma.StudentMetric_CoursesCompletedBySubjectFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_CoursesCompletedBySubjectPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.StudentMetric_CoursesCompletedBySubjectFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_CoursesCompletedBySubjectPayload>
-        }
-        findMany: {
-          args: Prisma.StudentMetric_CoursesCompletedBySubjectFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_CoursesCompletedBySubjectPayload>[]
-        }
-        aggregate: {
-          args: Prisma.StudentMetric_CoursesCompletedBySubjectAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateStudentMetric_CoursesCompletedBySubject>
-        }
-        groupBy: {
-          args: Prisma.StudentMetric_CoursesCompletedBySubjectGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_CoursesCompletedBySubjectGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.StudentMetric_CoursesCompletedBySubjectCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_CoursesCompletedBySubjectCountAggregateOutputType> | number
-        }
-      }
-    }
-    StudentMetric_LearningStreak: {
-      payload: Prisma.$StudentMetric_LearningStreakPayload<ExtArgs>
-      fields: Prisma.StudentMetric_LearningStreakFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.StudentMetric_LearningStreakFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningStreakPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.StudentMetric_LearningStreakFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningStreakPayload>
-        }
-        findFirst: {
-          args: Prisma.StudentMetric_LearningStreakFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningStreakPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.StudentMetric_LearningStreakFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningStreakPayload>
-        }
-        findMany: {
-          args: Prisma.StudentMetric_LearningStreakFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_LearningStreakPayload>[]
-        }
-        aggregate: {
-          args: Prisma.StudentMetric_LearningStreakAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateStudentMetric_LearningStreak>
-        }
-        groupBy: {
-          args: Prisma.StudentMetric_LearningStreakGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_LearningStreakGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.StudentMetric_LearningStreakCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_LearningStreakCountAggregateOutputType> | number
-        }
-      }
-    }
-    StudentMetric_AverageQuizAnswers: {
-      payload: Prisma.$StudentMetric_AverageQuizAnswersPayload<ExtArgs>
-      fields: Prisma.StudentMetric_AverageQuizAnswersFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.StudentMetric_AverageQuizAnswersFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_AverageQuizAnswersPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.StudentMetric_AverageQuizAnswersFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_AverageQuizAnswersPayload>
-        }
-        findFirst: {
-          args: Prisma.StudentMetric_AverageQuizAnswersFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_AverageQuizAnswersPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.StudentMetric_AverageQuizAnswersFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_AverageQuizAnswersPayload>
-        }
-        findMany: {
-          args: Prisma.StudentMetric_AverageQuizAnswersFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_AverageQuizAnswersPayload>[]
-        }
-        aggregate: {
-          args: Prisma.StudentMetric_AverageQuizAnswersAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateStudentMetric_AverageQuizAnswers>
-        }
-        groupBy: {
-          args: Prisma.StudentMetric_AverageQuizAnswersGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_AverageQuizAnswersGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.StudentMetric_AverageQuizAnswersCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_AverageQuizAnswersCountAggregateOutputType> | number
-        }
-      }
-    }
-    StudentMetric_HourlyAverageQuizAnswers: {
-      payload: Prisma.$StudentMetric_HourlyAverageQuizAnswersPayload<ExtArgs>
-      fields: Prisma.StudentMetric_HourlyAverageQuizAnswersFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.StudentMetric_HourlyAverageQuizAnswersFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_HourlyAverageQuizAnswersPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.StudentMetric_HourlyAverageQuizAnswersFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_HourlyAverageQuizAnswersPayload>
-        }
-        findFirst: {
-          args: Prisma.StudentMetric_HourlyAverageQuizAnswersFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_HourlyAverageQuizAnswersPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.StudentMetric_HourlyAverageQuizAnswersFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_HourlyAverageQuizAnswersPayload>
-        }
-        findMany: {
-          args: Prisma.StudentMetric_HourlyAverageQuizAnswersFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentMetric_HourlyAverageQuizAnswersPayload>[]
-        }
-        aggregate: {
-          args: Prisma.StudentMetric_HourlyAverageQuizAnswersAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateStudentMetric_HourlyAverageQuizAnswers>
-        }
-        groupBy: {
-          args: Prisma.StudentMetric_HourlyAverageQuizAnswersGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_HourlyAverageQuizAnswersGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.StudentMetric_HourlyAverageQuizAnswersCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.StudentMetric_HourlyAverageQuizAnswersCountAggregateOutputType> | number
+          args: Prisma.SignInTrackingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SignInTrackingCountAggregateOutputType> | number
         }
       }
     }
@@ -4383,7 +4182,6 @@ export type StudentScalarFieldEnum = (typeof StudentScalarFieldEnum)[keyof typeo
 export const AuthorScalarFieldEnum = {
   id: 'id',
   username: 'username',
-  displayName: 'displayName',
   slug: 'slug',
   imgUrl: 'imgUrl'
 } as const
@@ -4597,6 +4395,7 @@ export const UserScalarFieldEnum = {
   image: 'image',
   role: 'role',
   defaultGroupId: 'defaultGroupId',
+  isDeletionPlaceholder: 'isDeletionPlaceholder',
   registrationCompleted: 'registrationCompleted',
   acceptedExperimentTerms: 'acceptedExperimentTerms',
   declinedExperimentTerms: 'declinedExperimentTerms'
@@ -4661,109 +4460,20 @@ export const FeaturesScalarFieldEnum = {
 export type FeaturesScalarFieldEnum = (typeof FeaturesScalarFieldEnum)[keyof typeof FeaturesScalarFieldEnum]
 
 
-export const StudentMetric_LearningTimeScalarFieldEnum = {
+export const DailySignInScalarFieldEnum = {
   userId: 'userId',
-  username: 'username',
-  timeSeconds: 'timeSeconds'
+  day: 'day'
 } as const
 
-export type StudentMetric_LearningTimeScalarFieldEnum = (typeof StudentMetric_LearningTimeScalarFieldEnum)[keyof typeof StudentMetric_LearningTimeScalarFieldEnum]
+export type DailySignInScalarFieldEnum = (typeof DailySignInScalarFieldEnum)[keyof typeof DailySignInScalarFieldEnum]
 
 
-export const StudentMetric_DailyLearningTimeScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  day: 'day',
-  timeSeconds: 'timeSeconds'
+export const SignInTrackingScalarFieldEnum = {
+  id: 'id',
+  startedAt: 'startedAt'
 } as const
 
-export type StudentMetric_DailyLearningTimeScalarFieldEnum = (typeof StudentMetric_DailyLearningTimeScalarFieldEnum)[keyof typeof StudentMetric_DailyLearningTimeScalarFieldEnum]
-
-
-export const StudentMetric_HourlyLearningTimeScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  hour: 'hour',
-  timeSeconds: 'timeSeconds'
-} as const
-
-export type StudentMetric_HourlyLearningTimeScalarFieldEnum = (typeof StudentMetric_HourlyLearningTimeScalarFieldEnum)[keyof typeof StudentMetric_HourlyLearningTimeScalarFieldEnum]
-
-
-export const StudentMetric_LearningTimeByCourseScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  courseId: 'courseId',
-  courseTitle: 'courseTitle',
-  timeSeconds: 'timeSeconds'
-} as const
-
-export type StudentMetric_LearningTimeByCourseScalarFieldEnum = (typeof StudentMetric_LearningTimeByCourseScalarFieldEnum)[keyof typeof StudentMetric_LearningTimeByCourseScalarFieldEnum]
-
-
-export const StudentMetric_DailyLearningTimeByCourseScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  courseId: 'courseId',
-  courseTitle: 'courseTitle',
-  day: 'day',
-  timeSeconds: 'timeSeconds'
-} as const
-
-export type StudentMetric_DailyLearningTimeByCourseScalarFieldEnum = (typeof StudentMetric_DailyLearningTimeByCourseScalarFieldEnum)[keyof typeof StudentMetric_DailyLearningTimeByCourseScalarFieldEnum]
-
-
-export const StudentMetric_CoursesCompletedBySubjectScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  subjectId: 'subjectId',
-  subjectTitle: 'subjectTitle',
-  completedCoursesCount: 'completedCoursesCount',
-  completedCourses: 'completedCourses'
-} as const
-
-export type StudentMetric_CoursesCompletedBySubjectScalarFieldEnum = (typeof StudentMetric_CoursesCompletedBySubjectScalarFieldEnum)[keyof typeof StudentMetric_CoursesCompletedBySubjectScalarFieldEnum]
-
-
-export const StudentMetric_LearningStreakScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  longestStreakDays: 'longestStreakDays',
-  currentStreakDays: 'currentStreakDays'
-} as const
-
-export type StudentMetric_LearningStreakScalarFieldEnum = (typeof StudentMetric_LearningStreakScalarFieldEnum)[keyof typeof StudentMetric_LearningStreakScalarFieldEnum]
-
-
-export const StudentMetric_AverageQuizAnswersScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  courseId: 'courseId',
-  courseTitle: 'courseTitle',
-  lessonId: 'lessonId',
-  lessonTitle: 'lessonTitle',
-  wrongAnswers: 'wrongAnswers',
-  correctAnswers: 'correctAnswers',
-  averageAccuracyRate: 'averageAccuracyRate'
-} as const
-
-export type StudentMetric_AverageQuizAnswersScalarFieldEnum = (typeof StudentMetric_AverageQuizAnswersScalarFieldEnum)[keyof typeof StudentMetric_AverageQuizAnswersScalarFieldEnum]
-
-
-export const StudentMetric_HourlyAverageQuizAnswersScalarFieldEnum = {
-  userId: 'userId',
-  username: 'username',
-  courseId: 'courseId',
-  courseTitle: 'courseTitle',
-  lessonId: 'lessonId',
-  lessonTitle: 'lessonTitle',
-  hour: 'hour',
-  wrongAnswers: 'wrongAnswers',
-  correctAnswers: 'correctAnswers',
-  averageAccuracyRate: 'averageAccuracyRate'
-} as const
-
-export type StudentMetric_HourlyAverageQuizAnswersScalarFieldEnum = (typeof StudentMetric_HourlyAverageQuizAnswersScalarFieldEnum)[keyof typeof StudentMetric_HourlyAverageQuizAnswersScalarFieldEnum]
+export type SignInTrackingScalarFieldEnum = (typeof SignInTrackingScalarFieldEnum)[keyof typeof SignInTrackingScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -5273,15 +4983,8 @@ export type GlobalOmitConfig = {
   group?: Prisma.GroupOmit
   permission?: Prisma.PermissionOmit
   features?: Prisma.FeaturesOmit
-  studentMetric_LearningTime?: Prisma.StudentMetric_LearningTimeOmit
-  studentMetric_DailyLearningTime?: Prisma.StudentMetric_DailyLearningTimeOmit
-  studentMetric_HourlyLearningTime?: Prisma.StudentMetric_HourlyLearningTimeOmit
-  studentMetric_LearningTimeByCourse?: Prisma.StudentMetric_LearningTimeByCourseOmit
-  studentMetric_DailyLearningTimeByCourse?: Prisma.StudentMetric_DailyLearningTimeByCourseOmit
-  studentMetric_CoursesCompletedBySubject?: Prisma.StudentMetric_CoursesCompletedBySubjectOmit
-  studentMetric_LearningStreak?: Prisma.StudentMetric_LearningStreakOmit
-  studentMetric_AverageQuizAnswers?: Prisma.StudentMetric_AverageQuizAnswersOmit
-  studentMetric_HourlyAverageQuizAnswers?: Prisma.StudentMetric_HourlyAverageQuizAnswersOmit
+  dailySignIn?: Prisma.DailySignInOmit
+  signInTracking?: Prisma.SignInTrackingOmit
 }
 
 /* Types for Logging */

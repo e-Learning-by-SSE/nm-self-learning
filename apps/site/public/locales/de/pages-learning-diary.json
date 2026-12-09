@@ -1,0 +1,12 @@
+{
+	"Entries_Title": "Lerntagebucheinträge",
+	"Entries_Description": "Übersicht über deine Lerntagebucheinträge",
+	"Entries_Search_Placeholder": "Lerntagebucheinträge durchsuchen...",
+	"Column_Number": "Nr.",
+	"Column_Course": "$t(common:Course)",
+	"Column_Date": "Datum",
+	"Column_Duration": "Dauer",
+	"Column_Learning_Location": "Lernort",
+	"Column_Learning_Strategy": "Lernstrategie",
+	"Column_Learning_Technique": "Lerntechnik"
+}

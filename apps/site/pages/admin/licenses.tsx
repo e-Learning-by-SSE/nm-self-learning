@@ -1,5 +1,9 @@
 import { CheckBadgeIcon, NoSymbolIcon, PlusIcon } from "@heroicons/react/24/solid";
-import { CreateLicenseDialog, EditLicenseDialog } from "@self-learning/admin";
+import {
+	CreateLicenseDialog,
+	EditLicenseDialog,
+	I18N_NAMESPACE as ADMIN_I18N_NAMESPACE
+} from "@self-learning/admin";
 import { trpc } from "@self-learning/api-client";
 import {
 	ImageOrPlaceholder,
@@ -17,8 +21,10 @@ import { License } from "@self-learning/types";
 import Link from "next/link";
 import { ShareIcon } from "@heroicons/react/24/outline";
 import { withTranslations } from "@self-learning/api";
+import { useTranslation } from "next-i18next";
 
 export default function LicensesPage() {
+	const { t } = useTranslation("pages-admin");
 	useRequiredSession();
 
 	const [displayName, setDisplayName] = useState("");
@@ -47,15 +53,15 @@ export default function LicensesPage() {
 		<AdminGuard>
 			<CenteredSection>
 				<div className="mb-16 flex items-center justify-between gap-4">
-					<h1 className="text-5xl">Lizenzen</h1>
+					<h1 className="text-5xl">{t("Licenses_Title")}</h1>
 					<button className="btn-primary" onClick={() => setEditTarget("new")}>
 						<PlusIcon className="icon h-5" />
-						<span>Lizenz erstellen</span>
+						<span>{t("Create_License_Button")}</span>
 					</button>
 				</div>
 
 				<SearchField
-					placeholder="Suche nach Lizenz"
+					placeholder={t("Licenses_Search_Placeholder")}
 					onChange={e => setDisplayName(e.target.value)}
 				/>
 
@@ -80,13 +86,14 @@ function LicenseTable({
 	licenses: License[];
 	changeEditTarget: (licenseId: number) => void;
 }) {
+	const { t } = useTranslation("pages-admin");
 	return (
 		<Table
 			head={
 				<>
 					<TableHeaderColumn></TableHeaderColumn>
-					<TableHeaderColumn>Name</TableHeaderColumn>
-					<TableHeaderColumn>Eigenschaften</TableHeaderColumn>
+					<TableHeaderColumn>{t("Licenses_Column_Name")}</TableHeaderColumn>
+					<TableHeaderColumn>{t("Licenses_Column_Features")}</TableHeaderColumn>
 					<TableHeaderColumn></TableHeaderColumn>
 				</>
 			}
@@ -129,7 +136,7 @@ function LicenseTable({
 											className="btn-stroked"
 											onClick={() => changeEditTarget(licenseId)}
 										>
-											Bearbeiten
+											{t("Edit_License_Button")}
 										</button>
 									</div>
 								</TableDataColumn>
@@ -151,20 +158,21 @@ function LicenseFeatureIcons({
 	selectable: boolean;
 	defaultSuggestion: boolean;
 }) {
+	const { t } = useTranslation("pages-admin");
 	return (
 		<>
 			{defaultSuggestion && (
-				<Tooltip content="Standard Lizenz">
+				<Tooltip content={t("License_Default_Tooltip")}>
 					<CheckBadgeIcon className="icon h-5" />
 				</Tooltip>
 			)}
 			{oerCompatible && (
-				<Tooltip content="Erlaubt Exportfunktion">
+				<Tooltip content={t("License_Export_Tooltip")}>
 					<ShareIcon className="icon h-5" />
 				</Tooltip>
 			)}
 			{!selectable && (
-				<Tooltip content="Lizenz ist nicht in neuen Lerneinheiten auswählbar.">
+				<Tooltip content={t("License_Not_Selectable_Tooltip")}>
 					<NoSymbolIcon className="icon h-5" />
 				</Tooltip>
 			)}
@@ -173,6 +181,7 @@ function LicenseFeatureIcons({
 }
 
 export function LicenseDetail({ license }: { license: License }) {
+	const { t } = useTranslation("pages-admin");
 	const [viewLicenseDialog, setViewLicenseDialog] = useState(false);
 
 	function shortenLongText(url: string): string {
@@ -185,10 +194,10 @@ export function LicenseDetail({ license }: { license: License }) {
 	return (
 		<div className="grid grid-cols-2 gap-4">
 			<div className="col-span-1">
-				<div className="text-sm font-medium">Url der Lizenzwebseite:</div>
-				<div className="text-sm font-medium">Lizenzbeschreibung:</div>
-				<div className="text-sm font-medium">Auswählbar</div>
-				<div className="text-sm font-medium">OER - Kompatible:</div>
+				<div className="text-sm font-medium">{t("License_Url_Label")}</div>
+				<div className="text-sm font-medium">{t("License_Description_Label")}</div>
+				<div className="text-sm font-medium">{t("License_Selectable_Label")}</div>
+				<div className="text-sm font-medium">{t("License_OER_Compatible_Label")}</div>
 			</div>
 			<div className="col-span-1">
 				{license.url ? (
@@ -196,7 +205,7 @@ export function LicenseDetail({ license }: { license: License }) {
 						{shortenLongText(license.url)}
 					</Link>
 				) : (
-					<div className="text-sm font-medium">Nicht definiert</div>
+					<div className="text-sm font-medium">{t("Undefined_Value")}</div>
 				)}
 				{license.licenseText ? (
 					<div
@@ -207,10 +216,14 @@ export function LicenseDetail({ license }: { license: License }) {
 						{shortenLongText(license.licenseText)}
 					</div>
 				) : (
-					<div className="text-sm font-medium">Nicht definiert</div>
+					<div className="text-sm font-medium">{t("Undefined_Value")}</div>
 				)}
-				<div className="text-sm font-medium">{license.selectable ? "Ja" : "Nein"}</div>
-				<div className="text-sm font-medium">{license.oerCompatible ? "Ja" : "Nein"}</div>
+				<div className="text-sm font-medium">
+					{license.selectable ? t("Yes_Value") : t("No_Value")}
+				</div>
+				<div className="text-sm font-medium">
+					{license.oerCompatible ? t("Yes_Value") : t("No_Value")}
+				</div>
 			</div>
 			{viewLicenseDialog && (
 				<LicenseViewModal
@@ -224,4 +237,6 @@ export function LicenseDetail({ license }: { license: License }) {
 	);
 }
 
-export const getServerSideProps = withTranslations(["common"]);
+export const getServerSideProps = withTranslations(
+	Array.from(new Set([...ADMIN_I18N_NAMESPACE, "pages-admin"]))
+);

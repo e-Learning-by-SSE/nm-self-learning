@@ -44,3 +44,22 @@ in the build pipeline still apply.
 ## Deploy the Plattform
 
 Please see [the Production guide](https://github.com/e-Learning-by-SSE/nm-self-learning/wiki/Development-Environment#production) and the [configuration guide](https://github.com/e-Learning-by-SSE/nm-self-learning/wiki/ENV-Configuration) for necessary environment variables.
+
+### Privacy notice
+
+Configure the notice independently in each `apps/site/public/locales/<locale>/common.json` file:
+
+- Set `PRIVACY_NOTICE_URL` to a nonempty URL to link to an external notice. This takes precedence over local content.
+- To show a local notice at `/privacy-notice`, set `PRIVACY_NOTICE_URL` to an empty string and set `PRIVACY_NOTICE_CONTENT` to the translated text. An explicit empty string also overrides a URL inherited from the fallback locale.
+- When both values are empty or absent, the footer link is hidden and the local page returns 404. Missing keys follow the normal language fallback rules.
+
+For example, the following is a formatting example, not a complete privacy notice:
+
+```json
+{
+	"PRIVACY_NOTICE_URL": "",
+	"PRIVACY_NOTICE_CONTENT": "<h1>Privacy notice</h1><p>Contact <link href=\"mailto:privacy@example.com\">our privacy team</link> or visit <link href=\"https://example.com/privacy\">our website</link>.</p><h2>Information</h2><h3>Example</h3><ul><li><strong>Example</strong> item</li></ul><ol><li>Another item</li></ol>"
+}
+```
+
+Supported tags are `h1`, `h2`, `h3`, `p`, `strong`, `link`, `ul`, `ol`, `li`, and `br`. Supply the notice appropriate for your installation and each language.

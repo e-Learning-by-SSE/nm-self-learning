@@ -32,10 +32,17 @@ describe("getServerSideProps", () => {
 
 	describe("Authorization", () => {
 		// For the test required properties of Lesson
-		const lessonMock = createLessonMock({
-			lessonId: mockCtx.params!.lessonId as string,
-			authors: ["Author1", "Author2"]
-		});
+		const lessonMock = {
+			...createLessonMock({
+				lessonId: mockCtx.params!.lessonId as string,
+				authors: ["Author1", "Author2"]
+			}),
+			authors: ["Author1", "Author2"].map(username => ({
+				slug: username.toLowerCase(),
+				imgUrl: null,
+				user: { displayName: username }
+			}))
+		};
 
 		// For the test required properties, of Course
 		const courseMock = createCourseMock({
@@ -82,7 +89,14 @@ describe("getServerSideProps", () => {
 
 			const result = await getServerSideProps(mockCtx);
 			expect(result).toEqual({
-				props: expect.any(Object)
+				props: expect.objectContaining({
+					lesson: expect.objectContaining({
+						authors: [
+							{ slug: "author1", imgUrl: null, displayName: "Author1" },
+							{ slug: "author2", imgUrl: null, displayName: "Author2" }
+						]
+					})
+				})
 			});
 		});
 	});

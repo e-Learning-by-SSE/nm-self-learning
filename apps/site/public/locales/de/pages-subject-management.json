@@ -1,0 +1,6 @@
+{
+	"Specializations_Section_Subtitle": "$t(common:Focus_other) dieses $t(common:Topic)s.",
+	"Create_Specialization": "$t(common:Focus) erstellen",
+	"Updated_Title": "Fachgebiet aktualisiert",
+	"Updated_Message": "Das Fachgebiet \"{{title}}\" wurde aktualisiert."
+}

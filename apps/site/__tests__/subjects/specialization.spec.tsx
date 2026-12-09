@@ -42,7 +42,9 @@ describe("public specialization server props", () => {
 		async canEdit => {
 			const user = { id: "user-id", role: "USER", memberships: [7] };
 			(getServerSession as jest.Mock).mockResolvedValue({ user });
-			(testResourceGuard as jest.Mock).mockReturnValue(canEdit);
+			(testResourceGuard as jest.Mock).mockImplementation(
+				(_user, access) => access === "EDIT" && canEdit
+			);
 
 			const result = await getServerSideProps(context);
 
@@ -53,7 +55,14 @@ describe("public specialization server props", () => {
 				specialization.permissions
 			);
 			const { permissions: _permissions, ...publicSpecialization } = specialization;
-			expect(result).toEqual({ props: { specialization: publicSpecialization, canEdit } });
+			expect(testResourceGuard).toHaveBeenCalledWith(
+				user,
+				"FULL",
+				specialization.permissions
+			);
+			expect(result).toEqual({
+				props: { specialization: publicSpecialization, canEdit, canDelete: false }
+			});
 			expect(JSON.stringify(result)).not.toContain('"permissions"');
 			expect(JSON.stringify(result)).not.toContain('"groupId"');
 			expect(JSON.stringify(result)).not.toContain('"accessLevel"');
@@ -63,10 +72,20 @@ describe("public specialization server props", () => {
 	it("allows anonymous viewing with editing disabled and no permission data", async () => {
 		const result = await getServerSideProps(context);
 
-		expect(result).toMatchObject({ props: { canEdit: false } });
+		expect(result).toMatchObject({ props: { canEdit: false, canDelete: false } });
 		expect(result).not.toHaveProperty("redirect");
 		expect(result).not.toHaveProperty("props.specialization.permissions");
 		expect(testResourceGuard).not.toHaveBeenCalled();
+	});
+
+	it("allows deletion for users with full access", async () => {
+		(getServerSession as jest.Mock).mockResolvedValue({
+			user: { id: "user-id", role: "USER", memberships: [7] }
+		});
+		(testResourceGuard as jest.Mock).mockReturnValue(true);
+		expect(await getServerSideProps(context)).toMatchObject({
+			props: { canEdit: true, canDelete: true }
+		});
 	});
 
 	it("returns 404 for a missing specialization", async () => {

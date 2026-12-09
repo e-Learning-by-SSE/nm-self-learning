@@ -10,13 +10,14 @@ import {
 	ResolvedValue,
 	UserNotificationSetting
 } from "@self-learning/types";
-import { OnDialogCloseFn, Toggle, Trans } from "@self-learning/ui/common";
+import { Dialog, DialogActions, OnDialogCloseFn, Toggle, Trans } from "@self-learning/ui/common";
 import { LabeledField } from "@self-learning/ui/forms";
 import { Controller, useForm } from "react-hook-form";
 import { getUserWithSettings } from "../crud-settings";
 import { useTranslation } from "next-i18next";
 import { SettingsSection } from "./setting-section";
 import { GroupPicker } from "@self-learning/teaching";
+import { useState } from "react";
 
 function ToggleSetting({
 	value,
@@ -87,6 +88,7 @@ export function FeatureSettingsForm({
 	onChange: OnDialogCloseFn<EditFeatureSettings>;
 }) {
 	const { learningDiary, learningStatistics } = featureSettings;
+	const [confirmDisable, setConfirmDisable] = useState(false);
 
 	const onChangeLtb = (value: boolean) => {
 		if (value) {
@@ -98,7 +100,7 @@ export function FeatureSettingsForm({
 
 	const onChangeStatistics = (value: boolean) => {
 		if (!value) {
-			onChange({ learningStatistics: false, learningDiary: false });
+			setConfirmDisable(true);
 		} else {
 			onChange({ learningStatistics: value });
 		}
@@ -106,9 +108,30 @@ export function FeatureSettingsForm({
 
 	const { t: t_common } = useTranslation("common");
 	const { t: t_tou } = useTranslation("terms-of-use");
+	const { t } = useTranslation("feature-settings");
 
 	return (
 		<div className="space-y-8">
+			{confirmDisable && (
+				<Dialog
+					title={t("Disable_Statistics_Title")}
+					onClose={() => setConfirmDisable(false)}
+				>
+					<p>{t("Disable_Statistics_Description")}</p>
+					<DialogActions onClose={() => setConfirmDisable(false)}>
+						<button
+							type="button"
+							className="btn-primary"
+							onClick={() => {
+								setConfirmDisable(false);
+								onChange({ learningStatistics: false, learningDiary: false });
+							}}
+						>
+							{t("Disable_Statistics_Confirm")}
+						</button>
+					</DialogActions>
+				</Dialog>
+			)}
 			<div className="space-y-2">
 				<ToggleSetting
 					value={learningStatistics}

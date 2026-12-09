@@ -1,0 +1,14 @@
+{
+	"In_Progress_Empty_State": "Derzeit ist kein Kurs angefangen.",
+	"In_Progress_Search_Empty_State": "Derzeit ist zu dieser Suchanfrage kein Kurs angefangen.",
+	"Completed_Empty_State": "Derzeit ist kein Kurs abgeschlossen.",
+	"Completed_Search_Empty_State": "Derzeit ist zu dieser Suchanfrage kein Kurs abgeschlossen.",
+	"In_Progress_Tab": "In Bearbeitung",
+	"Completed_Tab": "Abgeschlossen",
+	"Courses_Search_Placeholder": "$t(common:Course_other) durchsuchen...",
+	"Column_Title": "Titel",
+	"Column_Author": "Autor",
+	"Column_Progress": "Fortschritt",
+	"Column_Last_Updated": "Letzte Bearbeitung",
+	"No_Course_Image": "Kein Bild"
+}

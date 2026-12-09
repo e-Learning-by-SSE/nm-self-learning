@@ -61,6 +61,13 @@ async function updateUserFeatures(
 }
 
 export const meRouter = t.router({
+	learningStatistics: authProcedure.query(async ({ ctx }) => {
+		const features = await database.features.findUnique({
+			where: { userId: ctx.user.id },
+			select: { learningStatistics: true }
+		});
+		return features?.learningStatistics ?? false;
+	}),
 	permissions: authProcedure.query(({ ctx }) => {
 		return database.user.findUnique({
 			where: { name: ctx.user.name },
@@ -104,7 +111,12 @@ export const meRouter = t.router({
 			const anonymousUsername = "anonymous-" + randomUUID();
 
 			await tx.user.create({
-				data: { name: anonymousUsername, displayName: "Deleted User", role: "USER" }
+				data: {
+					name: anonymousUsername,
+					displayName: "Deleted User",
+					role: "USER",
+					isDeletionPlaceholder: true
+				}
 			});
 
 			if (user.author) {

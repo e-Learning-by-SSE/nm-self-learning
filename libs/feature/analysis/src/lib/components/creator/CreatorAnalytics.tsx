@@ -137,6 +137,7 @@ function ChartCard({
 			<div className="relative p-5" style={{ height: 380 }}>
 				<canvas
 					ref={canvasRef}
+					aria-label={title}
 					className={onSelect ? "cursor-pointer" : undefined}
 					onClick={event => {
 						const chart = chartRef.current;
@@ -458,7 +459,7 @@ export function CreatorAnalytics({ courseId }: { courseId?: string }) {
 			.sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base" }));
 	}
 
-	const teacherNameGuess = session?.user.name ?? t("defaultName");
+	const teacherNameGuess = session?.user.displayName ?? t("defaultName");
 
 	const dashboardData: DashboardData = {
 		teacherName: teacherNameGuess,

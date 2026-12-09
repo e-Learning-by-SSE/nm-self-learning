@@ -72,10 +72,15 @@ export function GroupInfoEditor({ fillInSingleGroup }: { fillInSingleGroup: bool
 						placeholder={t("New_Group_Name_Placeholder")}
 					/>
 				</LabeledField>
-				<LabeledField label={t("Group_Slug_Label")} error={errors.slug?.message}>
+				<LabeledField
+					label={t("Group_Slug_Label")}
+					htmlFor="group-slug"
+					error={errors.slug?.message}
+				>
 					<InputWithButton
 						input={
 							<input
+								id="group-slug"
 								{...form.register("slug")}
 								onBlur={slugifyIfEmpty}
 								type="text"

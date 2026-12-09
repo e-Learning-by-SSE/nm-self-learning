@@ -14,8 +14,10 @@ import { trpc } from "@self-learning/api-client";
 import { EditUserDialog } from "@self-learning/admin";
 import { withTranslations } from "@self-learning/api";
 import { keepPreviousData } from "@tanstack/react-query";
+import { useTranslation } from "next-i18next";
 
 export default function UsersPage() {
+	const { t } = useTranslation("pages-admin");
 	useRequiredSession();
 	const router = useRouter();
 	const { title = "", page = 1 } = router.query;
@@ -36,11 +38,11 @@ export default function UsersPage() {
 		<AdminGuard>
 			<CenteredSection>
 				<div className="mb-16 flex items-center justify-between gap-4">
-					<h1 className="text-5xl">Nutzende</h1>
+					<h1 className="text-5xl">{t("Users_Title")}</h1>
 				</div>
 
 				<SearchField
-					placeholder="Suche nach Autor"
+					placeholder={t("Users_Search_Placeholder")}
 					onChange={e => {
 						router.push(
 							{
@@ -59,8 +61,8 @@ export default function UsersPage() {
 					head={
 						<>
 							<TableHeaderColumn></TableHeaderColumn>
-							<TableHeaderColumn>Name</TableHeaderColumn>
-							<TableHeaderColumn>Role</TableHeaderColumn>
+							<TableHeaderColumn>{t("Users_Column_Name")}</TableHeaderColumn>
+							<TableHeaderColumn>{t("Users_Column_Role")}</TableHeaderColumn>
 							<TableHeaderColumn></TableHeaderColumn>
 						</>
 					}
@@ -87,7 +89,7 @@ export default function UsersPage() {
 													className="btn-stroked"
 													onClick={() => setOpenEditDialog(name)}
 												>
-													Bearbeiten
+													{t("Edit_User_Button")}
 												</button>
 											</div>
 										</TableDataColumn>
@@ -111,6 +113,7 @@ export default function UsersPage() {
 }
 
 function RoleLabel({ role }: { role: string }) {
+	const { t } = useTranslation("pages-admin");
 	if (role === "USER") return null;
 
 	let roleColor = "bg-c-primary";
@@ -119,9 +122,13 @@ function RoleLabel({ role }: { role: string }) {
 		roleColor = "bg-c-danger";
 	}
 
-	return <span className={`rounded-full ${roleColor} px-3 py-[2px] text-white`}>{role}</span>;
+	return (
+		<span className={`rounded-full ${roleColor} px-3 py-[2px] text-white`}>
+			{role === "ADMIN" ? t("Role_Admin") : role}
+		</span>
+	);
 }
 
 export const getServerSideProps = withTranslations(
-	Array.from(new Set(["common", ...NS_UI_COMMON]))
+	Array.from(new Set(["common", "pages-admin", ...NS_UI_COMMON]))
 );

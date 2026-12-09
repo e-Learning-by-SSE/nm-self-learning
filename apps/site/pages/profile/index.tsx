@@ -35,12 +35,13 @@ import { startOfToday } from "date-fns";
 import { NextComponentType, NextPageContext } from "next";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 import { useState } from "react";
 
 type Student = Awaited<ReturnType<typeof getStudent>>;
 
 type RecentLesson = {
-	title: string;
+	title: string | null;
 	slug: string;
 	courseSlug: string;
 	courseImgUrl?: string | null;
@@ -293,7 +294,7 @@ async function getStudent(username: string) {
 							imgUrl: true,
 							authors: {
 								select: {
-									displayName: true
+									user: { select: { displayName: true } }
 								}
 							}
 						}
@@ -366,7 +367,7 @@ function getRecentLessonsFromDiary({
 		const completedLesson = completedLessonsMap.get(diaryLesson.lessonId);
 
 		return {
-			title: completedLesson?.lesson.title || "HALLO",
+			title: completedLesson?.lesson.title || null,
 			slug: completedLesson?.lesson.slug || "",
 			courseSlug: diaryLesson.courseSlug,
 			courseImgUrl: diaryLesson.courseImgUrl,
@@ -439,7 +440,7 @@ function ProfilLayout(
 ProfilPage.getLayout = ProfilLayout;
 
 export const getServerSideProps = withTranslations(
-	DIARY_I18N_NAMESPACE,
+	[...new Set([...DIARY_I18N_NAMESPACE, "common", "pages-profile"])],
 	withAuth<Props>(async (context, user) => {
 		// TODO remove this check when gamification is fully enabled
 		const isParticipant = user.featureFlags.experimental;
@@ -495,6 +496,7 @@ export default function ProfilPage({
 	enrollments,
 	competitionStats
 }: Props) {
+	const { t } = useTranslation("pages-profile");
 	const { user, learningDiaryEntrys } = student;
 
 	const router = useRouter();
@@ -514,7 +516,7 @@ export default function ProfilPage({
 				{/* Left column - Profile Card und Meine Funktionen */}
 				<div className="lg:col-span-1 flex flex-col space-y-6 h-full">
 					{/* Profile Card */}
-					<div className="flex-shrink-0">
+					<div className="shrink-0">
 						<ProfileCard
 							student={student}
 							openSettings={openSettings}
@@ -543,7 +545,9 @@ export default function ProfilPage({
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 				{/* Last Course */}
 				<SectionCard>
-					<h2 className="mb-4 text-lg font-semibold text-c-text-strong">Letzter Kurs</h2>
+					<h2 className="mb-4 text-lg font-semibold text-c-text-strong">
+						{t("Last_Course")}
+					</h2>
 					<LastCourseProgress
 						lastEnrollment={
 							student.enrollments.sort(
@@ -560,7 +564,7 @@ export default function ProfilPage({
 					{ltbEnabled ? (
 						<>
 							<StatusBadgeInfo
-								header="Letzte Lerntagebucheinträge"
+								header={t("Recent_Diary_Entries")}
 								className="mb-4 text-lg font-semibold text-c-text-strong"
 							/>
 							<LastLearningDiaryEntry pages={learningDiaryEntrys} />
@@ -568,7 +572,7 @@ export default function ProfilPage({
 					) : (
 						<>
 							<h2 className="mb-4 text-lg font-semibold text-c-text-strong">
-								Zuletzte bearbeitete Lerneinheiten
+								{t("Recent_Lessons")}
 							</h2>
 							<LessonList lessons={recentLessons} />
 						</>
@@ -578,7 +582,9 @@ export default function ProfilPage({
 
 			{/* Third row - Course Enrollment Overview (full width) */}
 			<SectionCard>
-				<h2 className="mb-4 text-lg font-semibold text-c-text-strong">Mein Lernplan</h2>
+				<h2 className="mb-4 text-lg font-semibold text-c-text-strong">
+					{t("My_Learning_Plan")}
+				</h2>
 				<CourseEnrollmentOverview enrollments={enrollments} />
 			</SectionCard>
 
@@ -595,40 +601,41 @@ export default function ProfilPage({
 }
 
 function MyFunctionsCard() {
+	const { t } = useTranslation("pages-profile");
 	const session = useRequiredSession();
 	const functions = [
 		{
-			title: "Lernplan",
-			description: "Erstelle und bearbeite deine Kurse",
+			title: t("Learning_Plan"),
+			description: t("Learning_Plan_Description"),
 			href: "/dashboard/courseOverview",
 			icon: BookOpenIcon,
 			condition: true
 		},
 
 		{
-			title: "Statistiken",
-			description: "Verfolge deinen Lernfortschritt",
+			title: t("Statistics"),
+			description: t("Statistics_Description"),
 			href: "/statistics",
 			icon: ChartBarIcon,
 			condition: false
 		},
 		{
-			title: "Lerntagebuch",
-			description: "Dokumentiere deine Lernfortschritte",
+			title: t("common:Learning-Diary"),
+			description: t("Diary_Description"),
 			href: "/learning-diary",
 			icon: BookOpenIcon,
 			condition: session.data?.user.featureFlags?.learningDiary
 		},
 		{
-			title: "Lernziele",
-			description: "Setze dir individuelle Lernziele",
+			title: t("Learning_Goals"),
+			description: t("Learning_Goals_Description"),
 			href: "/learning-diary/goals",
 			icon: ChartBarIcon,
 			condition: session.data?.user.featureFlags?.learningDiary
 		},
 		{
-			title: "Einstellungen",
-			description: "Personalisiere dein Profil",
+			title: t("common:Settings"),
+			description: t("Settings_Description"),
 			href: "/user-settings",
 			icon: CogIcon,
 			condition: true
@@ -637,7 +644,7 @@ function MyFunctionsCard() {
 
 	return (
 		<SectionCard>
-			<h2 className="mb-4 text-lg font-semibold text-c-text-strong">Meine Funktionen</h2>
+			<h2 className="mb-4 text-lg font-semibold text-c-text-strong">{t("My_Features")}</h2>
 			<div className="space-y-1">
 				{functions
 					.filter(f => !!f.condition)
@@ -647,7 +654,7 @@ function MyFunctionsCard() {
 								href={func.href}
 								className="group flex items-center p-3 rounded-lg hover:bg-c-neutral-subtle transition-colors duration-150 cursor-pointer"
 							>
-								<div className="flex-shrink-0 mr-3">
+								<div className="shrink-0 mr-3">
 									<func.icon className="h-5 w-5 text-c-text-muted group-hover:text-c-text transition-colors" />
 								</div>
 								<div className="flex-1 min-w-0">
@@ -655,7 +662,7 @@ function MyFunctionsCard() {
 										<p className="text-sm font-medium text-c-text-strong group-hover:text-c-text transition-colors">
 											{func.title}
 										</p>
-										<LinkIcon className="h-4 w-4 text-c-text-muted group-hover:text-c-text ml-2 flex-shrink-0 transition-colors" />
+										<LinkIcon className="h-4 w-4 text-c-text-muted group-hover:text-c-text ml-2 shrink-0 transition-colors" />
 									</div>
 									<p className="text-xs text-c-text-muted mt-1">
 										{func.description}
@@ -688,6 +695,7 @@ function ProfileCard({
 	openSettings: () => void;
 	setStreakInfoOpen: (open: boolean) => void;
 }) {
+	const { t } = useTranslation("pages-profile");
 	const formatTimeInterval = useTimeIntervalFormatter();
 	const { user, _count: completionCount, enrollments, completedLessons } = student;
 	const gamificationProfile = user.gamificationProfile;
@@ -707,7 +715,7 @@ function ProfileCard({
 	);
 
 	return (
-		<section className="relative rounded-xl bg-gradient-to-br from-white to-c-surface-0 shadow-sm border border-c-border-muted p-6 space-y-6">
+		<section className="relative rounded-xl bg-linear-to-br from-white to-c-surface-0 shadow-sm border border-c-border-muted p-6 space-y-6">
 			<div className="absolute -top-3 -right-3 h-16 w-16 z-10">
 				<StreakIndicatorCircle
 					count={gamificationProfile.loginStreak.count}
@@ -719,7 +727,7 @@ function ProfileCard({
 				<button
 					onClick={openSettings}
 					className="rounded-full p-2 hover:bg-c-neutral-muted transition-colors"
-					title="Einstellungen"
+					title={t("common:Settings")}
 				>
 					<CogIcon className="h-5 w-5 text-c-text-muted" />
 				</button>
@@ -743,14 +751,14 @@ function ProfileCard({
 			<div className="bg-white rounded-lg p-5 space-y-4 border border-c-border-muted">
 				{/* Completion Stats */}
 				<div>
-					<h3 className="text-sm font-semibold text-c-text mb-3">Abgeschlossen</h3>
+					<h3 className="text-sm font-semibold text-c-text mb-3">{t("Completed")}</h3>
 					<div className="grid grid-cols-2 gap-4">
 						<div className="text-center">
 							<div className="text-2xl font-bold text-c-primary-strong">
 								{completedCourses}
 							</div>
 							<div className="text-xs text-c-text-muted uppercase tracking-wide">
-								Kurse
+								{t("common:Course_other")}
 							</div>
 						</div>
 						<div className="text-center">
@@ -758,7 +766,7 @@ function ProfileCard({
 								{uniqueCompletedLesson.size}
 							</div>
 							<div className="text-xs text-c-text-muted uppercase tracking-wide">
-								Lerneinheiten
+								{t("common:Lesson_other")}
 							</div>
 						</div>
 					</div>
@@ -767,7 +775,9 @@ function ProfileCard({
 				<div className="border-t border-c-border-muted pt-4 space-y-3">
 					{/* Learning Time */}
 					<div className="flex items-center justify-between">
-						<span className="text-sm text-c-text-muted">Insgesamt Zeit gelernt</span>
+						<span className="text-sm text-c-text-muted">
+							{t("Total_Learning_Time")}
+						</span>
 						<span className="text-sm font-semibold text-c-primary-strong">
 							{formatTimeInterval(totalLearningTime)}
 						</span>
@@ -775,16 +785,16 @@ function ProfileCard({
 
 					{/* Longest Streak */}
 					<div className="flex items-center justify-between">
-						<span className="text-sm text-c-text-muted">Längster Streak</span>
+						<span className="text-sm text-c-text-muted">{t("Longest_Streak")}</span>
 						<span className="text-sm font-semibold text-c-primary-strong">
-							{longestStreak} Tage
+							{t("common:Duration_Day", { count: longestStreak })}
 						</span>
 					</div>
 					{/*  */}
 					<div className="flex items-center justify-between">
-						<Tooltip content="Lerneinheiten die du erfolgreich bearbeitet hast. Auch mehrfachbewertungen werden hier gezählt.">
+						<Tooltip content={t("Completed_Lessons_Tooltip")}>
 							<span className="text-sm text-c-text-muted">
-								Lerneinheiten bearbeitet
+								{t("Completed_Lessons")}
 							</span>
 						</Tooltip>
 						<span className="text-sm font-semibold text-c-primary-strong">
@@ -798,13 +808,12 @@ function ProfileCard({
 }
 
 function LastLearningDiaryEntry({ pages }: { pages: Student["learningDiaryEntrys"] }) {
+	const { t, i18n } = useTranslation("pages-profile");
 	const formatTimeInterval = useTimeIntervalFormatter();
 	return (
 		<>
 			{pages.length == 0 ? (
-				<span className="text-sm text-c-text-muted">
-					Du hast noch keinen Lerntagebucheintrag erstellt.
-				</span>
+				<span className="text-sm text-c-text-muted">{t("No_Diary_Entries")}</span>
 			) : (
 				<>
 					<ul className="flex max-h-96 flex-col gap-2 overflow-auto overflow-x-hidden">
@@ -829,7 +838,7 @@ function LastLearningDiaryEntry({ pages }: { pages: Student["learningDiaryEntrys
 													{page.course.title}
 												</span>
 												<span className="text-xs text-c-text-muted truncate block max-w-full">
-													Verbrachte Zeit:{" "}
+													{t("Time_Spent")}:{" "}
 													{formatTimeInterval(
 														page.totalDurationLearnedMs ?? 0
 													)}
@@ -837,7 +846,10 @@ function LastLearningDiaryEntry({ pages }: { pages: Student["learningDiaryEntrys
 											</div>
 										</div>
 										<span className="hidden text-xs text-c-text-muted md:block">
-											{formatDateStringShort(page.createdAt)}
+											{formatDateStringShort(
+												page.createdAt,
+												i18n.language.startsWith("en") ? "en" : "de"
+											)}
 										</span>
 									</div>
 								</li>
@@ -851,12 +863,11 @@ function LastLearningDiaryEntry({ pages }: { pages: Student["learningDiaryEntrys
 }
 
 function LessonList({ lessons }: { lessons: RecentLesson[] }) {
+	const { t, i18n } = useTranslation("pages-profile");
 	return (
 		<>
 			{lessons.length === 0 ? (
-				<span className="text-sm text-c-text-muted">
-					Du hast keine Lerneinheiten bearbeitet.
-				</span>
+				<span className="text-sm text-c-text-muted">{t("No_Recent_Lessons")}</span>
 			) : (
 				<ul className="flex max-h-96 flex-col gap-3 overflow-auto overflow-x-visible">
 					{lessons.map((lesson, index) => (
@@ -877,15 +888,18 @@ function LessonList({ lessons }: { lessons: RecentLesson[] }) {
 									{/* Left side: Title and Date */}
 									<div className="flex flex-col min-w-0 flex-1">
 										<span className="font-medium text-c-text-strong truncate">
-											{lesson.title}
+											{lesson.title || t("Unknown_Lesson")}
 										</span>
 										<span className="text-xs text-c-text-muted mt-1">
-											{formatDateDistanceToNow(lesson.touchedAt)}
+											{formatDateDistanceToNow(
+												lesson.touchedAt,
+												i18n.language.startsWith("en") ? "en" : "de"
+											)}
 										</span>
 									</div>
 
 									{/* Right side: Completion Status */}
-									<div className="flex items-center gap-2 ml-4 flex-shrink-0">
+									<div className="flex items-center gap-2 ml-4 shrink-0">
 										{lesson.completed ? (
 											<>
 												<CheckIcon className="h-5 w-5 text-c-primary" />
@@ -910,17 +924,16 @@ function LessonList({ lessons }: { lessons: RecentLesson[] }) {
 }
 
 function LastCourseProgress({ lastEnrollment }: { lastEnrollment?: Student["enrollments"][0] }) {
+	const { t } = useTranslation("pages-profile");
 	if (!lastEnrollment) {
 		return (
 			<div>
-				<span className="text-sm text-c-text-muted">
-					Du bist momentan in keinem Kurs eingeschrieben.
-				</span>
+				<span className="text-sm text-c-text-muted">{t("No_Enrolled_Course")}</span>
 				<Link
 					href="/subjects"
 					className="text-sm ml-1 text-c-text-muted underline hover:text-c-primary"
 				>
-					Leg los
+					{t("Get_Started")}
 				</Link>
 			</div>
 		);
@@ -941,7 +954,7 @@ function LastCourseProgress({ lastEnrollment }: { lastEnrollment?: Student["enro
 							lastEnrollment.status === "COMPLETED" ? (
 								<ImageCardBadge
 									className="bg-c-primary text-white"
-									text="Abgeschlossen"
+									text={t("Completed")}
 								/>
 							) : (
 								<></>

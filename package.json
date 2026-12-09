@@ -10,7 +10,7 @@
 		"prod:cron": "DOTENV_CONFIG_PATH=.env node -r dotenv/config dist/apps/cron-service/main.js",
 		"prod:worker": "DOTENV_CONFIG_PATH=.env node -r dotenv/config dist/apps/worker-service/main.js",
 		"start:standalone": "concurrently \"npm run prod:site\" \"npm run prod:cron\" \"npm run prod:worker\"",
-		"start:prod": "npm run migrate && npm run prisma:views && npm run start:standalone",
+		"start:prod": "npm run migrate && npm run start:standalone",
 		"start:demo": "npm run seed && npm run start:standalone",
 		"reset:cromadb": "npx tsx --tsconfig tsconfig.base.json scripts/reset-chroma.ts",
 		"cypress": "cypress open --project=apps/site-e2e",
@@ -24,13 +24,12 @@
 		"test:ci": "env TZ='Europe/Berlin' nx run-many --target=test --all --parallel --maxParallel=4 --skip-nx-cache --runInBand",
 		"lint:report": "node scripts/lint-report.mjs",
 		"posttest:pr": "echo 'If this fails, run the failed task to see errors.'",
-		"test:migrate": "prisma db execute --file=scripts/reset.sql && npm run migrate && npm run prisma:views",
+		"test:migrate": "prisma db execute --file=scripts/reset.sql && npm run migrate",
 		"prisma": "prisma",
 		"prisma:studio": "prisma studio --config ./prisma.config.ts --port 5555",
-		"seed": "prisma generate && prisma db push --force-reset --accept-data-loss && npm run prisma:views && prisma db seed",
+		"seed": "prisma generate && prisma db push --force-reset --accept-data-loss && prisma db seed",
 		"migrate": "tsx libs/data-access/database/prisma/deploy-migrations.ts",
-		"seed:analytics-test": "tsx --tsconfig tsconfig.base.json scripts/seed-analytics-test-users.ts",
-		"prisma:views": "for file in libs/data-access/database/prisma/views/*.sql; do npx prisma db execute --file \"$file\" || exit 1; done"
+		"seed:analytics-test": "tsx --tsconfig tsconfig.base.json scripts/seed-analytics-test-users.ts"
 	},
 	"private": true,
 	"dependencies": {
@@ -147,6 +146,7 @@
 		"@swc/core": "1.15.40",
 		"@swc/helpers": "0.5.23",
 		"@swc/jest": "0.2.39",
+		"@tailwindcss/postcss": "^4.3.5",
 		"@tailwindcss/typography": "^0.5.19",
 		"@testing-library/dom": "^10.4.1",
 		"@testing-library/jest-dom": "^6.9.1",
@@ -199,12 +199,12 @@
 		"postcss": "8.5.32",
 		"prettier": "^3.8.3",
 		"prettier-plugin-prisma": "^5.0.0",
-		"prettier-plugin-tailwindcss": "^0.8.0",
+		"prettier-plugin-tailwindcss": "^0.8.1",
 		"prisma": "^7.10.1",
 		"react-i18next": "^16.6.6",
 		"sass": "^1.100.0",
 		"slugify": "^1.6.9",
-		"tailwindcss": "3.4.19",
+		"tailwindcss": "^4.3.5",
 		"ts-jest": "^29.4.11",
 		"ts-node": "10.9.2",
 		"tsx": "^4.22.3",
@@ -227,8 +227,8 @@
 		"@swagger-api/apidom-reference": {
 			"minimatch": "^11.0.1"
 		},
-         "@react-email/components": {
-            "@react-email/render": "2.2.0"
-        }
+		"@react-email/components": {
+			"@react-email/render": "2.2.0"
+		}
 	}
 }

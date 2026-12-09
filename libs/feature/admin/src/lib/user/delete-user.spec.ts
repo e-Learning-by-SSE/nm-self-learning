@@ -25,7 +25,6 @@ describe("deleteUserAndDependentData Integration Test", () => {
 			update: {},
 			create: {
 				username: user.name,
-				displayName: "Test Author",
 				slug: "test-author"
 			}
 		});

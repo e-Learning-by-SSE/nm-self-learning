@@ -60,4 +60,16 @@ describe("SpecializationHeader", () => {
 		expect(html).not.toContain("Bearbeiten");
 		expect(html).not.toContain("/edit");
 	});
+
+	it("places the delete action before the edit link", () => {
+		const html = renderToStaticMarkup(
+			<SpecializationHeader
+				specialization={specialization}
+				parentLink="/subjects/mathematik"
+				canEdit
+				deleteAction={<button>Löschen</button>}
+			/>
+		);
+		expect(html.indexOf("Löschen")).toBeLessThan(html.indexOf("Bearbeiten"));
+	});
 });
