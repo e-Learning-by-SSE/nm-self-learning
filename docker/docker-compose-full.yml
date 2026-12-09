@@ -72,5 +72,6 @@ services:
             - PISTON_URL=http://piston:2000
             - OIDC_CLIENTS=${OIDC_CLIENTS:-}
             - OIDC_SCOPES=${OIDC_SCOPES}
+            - LTI_PLATFORMS=${LTI_PLATFORMS}
 networks:
     nm-self-learn:

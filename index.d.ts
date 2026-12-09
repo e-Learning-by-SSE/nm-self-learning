@@ -27,6 +27,7 @@ declare global {
 			PISTON_URL: string;
 			OIDC_CLIENTS: string | undefined;
 			OIDC_SCOPES: string | undefined;
+			LTI_PLATFORMS: string | undefined;
 			NEXTAUTH_URL?: string;
 			NEXTAUTH_SECRET?: string;
 			APP_VERSION: string;
