@@ -12,6 +12,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { OAuthConfig } from "next-auth/providers/oauth";
 import { loginCallbacks } from "./auth-callbacks-server";
 import { authCallbacks, getIdpSelflearnAdminRole } from "./create-user-session";
+import { linkPendingLtiAccount } from "./lti/lti-account-link";
 
 export const MAIL_DOMAIN = "@uni-hildesheim.de";
 export const OIDC_SCOPES = "openid profile email";
@@ -35,7 +36,7 @@ type OidcProviderConfig = {
 	scope?: string;
 };
 
-function mailToUsername(mail: string): string {
+export function mailToUsername(mail: string): string {
 	if (mail.toLowerCase().includes(MAIL_DOMAIN)) {
 		mail = mail.toLowerCase().replace(MAIL_DOMAIN, "");
 	}
@@ -303,6 +304,8 @@ export const authOptions: NextAuthOptions = {
 		...authCallbacks,
 
 		async signIn({ user, account, profile }) {
+			await linkPendingLtiAccount({ username: user?.name, email: user?.email, account });
+
 			if (
 				account?.provider === DEFAULT_OIDC_PROVIDER_ID &&
 				profile &&
@@ -375,7 +378,7 @@ export const authOptions: NextAuthOptions = {
 	}
 };
 
-function onCreateUser(user: { name: string; id: string }) {
+export function onCreateUser(user: { name: string; id: string }) {
 	const { id, name } = user;
 	return database.$transaction(async tx => {
 		await createNewProfile(name, tx);

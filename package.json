@@ -71,6 +71,7 @@
 		"http-status-codes": "^2.3.0",
 		"i18next-browser-languagedetector": "^8.2.1",
 		"i18next-http-backend": "^4.0.10",
+		"jose": "^4.15.9",
 		"jsonwebtoken": "^9.0.3",
 		"jszip": "^3.10.1",
 		"jwt-decode": "^4.0.0",

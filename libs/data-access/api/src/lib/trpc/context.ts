@@ -6,6 +6,7 @@ import { getToken } from "next-auth/jwt";
 import { authOptions, createToken, incomingToLocalRole } from "@self-learning/util/auth/server";
 import jwt from "jsonwebtoken";
 import { introspectToken } from "./introspect-oidc-token";
+import { isLtiPlatformToken, verifyLtiPlatformToken } from "./verify-lti-platform-token";
 
 export type UserFromSession = Session["user"];
 
@@ -32,7 +33,7 @@ export async function createTrpcContext({
 
 			// getJWTToken
 			const token = authHeader.split(" ")[1];
-			const decodedToken = jwt.verify(token, process.env.NEXTAUTH_SECRET ?? "default");
+			const decodedToken = verifySelflearnToken(token);
 			if (
 				decodedToken &&
 				typeof decodedToken === "object" &&
@@ -45,6 +46,12 @@ export async function createTrpcContext({
 				return {
 					user: decodedToken as Session["user"]
 				};
+			}
+
+			// LTI platform token (e.g. Moodle)
+			if (isLtiPlatformToken(token)) {
+				const ltiUser = await verifyLtiPlatformToken(token);
+				return ltiUser ? { user: ltiUser } : {};
 			}
 
 			// OIDC token
@@ -72,4 +79,18 @@ export async function createTrpcContext({
 		return {};
 	}
 	return { user };
+}
+
+/**
+ * Returns undefined instead of throwing for tokens not issued by SelfLearn,
+ * so the other authentication methods can still be tried.
+ */
+function verifySelflearnToken(token: string) {
+	try {
+		return jwt.verify(token, process.env.NEXTAUTH_SECRET ?? "default", {
+			algorithms: ["HS256"]
+		});
+	} catch {
+		return undefined;
+	}
 }
